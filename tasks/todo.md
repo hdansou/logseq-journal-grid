@@ -13,7 +13,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: typecheck/test/build pass; panel opens after "Load plugin from web url" → http://localhost:8092
       Est: ~20 min
 
-- [ ] **1. API spike (risk first)** — `docs/api-notes.md`, throwaway `scripts/spike.ts`
+- [x] **1. API spike (risk first)** — `docs/api-notes.md`, throwaway `scripts/spike.ts`
       Verify live in a test graph: checkbox `false` round-trips via upsertBlockProperty and reads back as false; removeBlockProperty clears it; journal-day range query; first-block query; `#habit` / `#bad-habit` / `#sleep` tag discovery; property type read (checkbox vs number); App.pushState to a journal; libs 0.3.3→0.3.6 changelog diff
       Test: every item recorded as works/doesn't with the exact call. If `false` doesn't round-trip → stop and revise spec decision 1
       Est: ~45 min
@@ -74,3 +74,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 ### Progress Log
 <!-- Updated during implementation -->
 - [x] Task 0: Done — scaffold green (typecheck/test/build). Dropped `"type": "module"`: it breaks vite-plugin-logseq's CJS default export. `passWithNoTests` until task 2 adds tests.
+- [x] Task 1: Done — docs/api-notes.md. `false` round-trips; spec decision 1 stands. New requirement for task 4: block titles store refs as `[[uuid]]` / `#[[uuid]]`, so resolve them via `:block/refs`. User-property value writes are confirmed in task 11.
