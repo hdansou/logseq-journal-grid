@@ -29,6 +29,9 @@ export interface Tags {
 
 const TEXT_TYPES = new Set(["default", "string"]);
 
+/** Fractional-index order keys sort by character code; localeCompare would put "a0" before "Zz". */
+const byCode = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 /** [ident, title, type, order, tag title] */
 export type PropRow = [string, string, string, string, string];
 
@@ -46,7 +49,7 @@ interface Prop {
 }
 
 const byOrder = (a: Prop, b: Prop): number =>
-  (a.order || "￿").localeCompare(b.order || "￿") || a.title.localeCompare(b.title);
+  byCode(a.order || "￿", b.order || "￿") || a.title.localeCompare(b.title);
 
 export function discover(rows: PropRow[], tags: Tags): Discovery {
   const props = new Map<string, Prop>();

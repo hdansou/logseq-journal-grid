@@ -84,6 +84,14 @@ describe("discover", () => {
     );
     expect(r.columns.map((c) => c.title)).toEqual(["Alpha", "Bravo"]);
   });
+
+  it("compares order keys by character code, as fractional indexes are ('B' < 'a'), not by locale", () => {
+    const r = discover(
+      [row(":user.property/x", "Lower", "checkbox", "a0", "habit"), row(":user.property/y", "Upper", "checkbox", "Zz", "habit")],
+      TAGS,
+    );
+    expect(r.columns.map((c) => c.title)).toEqual(["Upper", "Lower"]);
+  });
 });
 
 describe("loadDiscovery", () => {

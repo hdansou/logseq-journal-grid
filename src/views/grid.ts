@@ -139,9 +139,12 @@ function sleepTip(m: MonthModel, ui: GridUi, g: SleepGeometry, width: number): s
 }
 
 /** One column template for header, rows and totals, set once on the section as --cols. */
+/** The title column never shrinks below this; a narrower frame scrolls sideways instead of overlapping rows. */
+const TITLE_MIN = 120;
+
 export function gridColumns(n: number, size: Size = SIZES.wide): string {
   // repeat(0, …) is invalid CSS and voids the whole template, so leave the habit tracks out when there are none.
-  return `--cols: ${size.date}px minmax(0, 1fr)${n > 0 ? ` repeat(${n}, ${size.habit}px)` : ""} ${size.sleep}px`;
+  return `--cols: ${size.date}px minmax(${TITLE_MIN}px, 1fr)${n > 0 ? ` repeat(${n}, ${size.habit}px)` : ""} ${size.sleep}px`;
 }
 
 /** First run: nothing is tagged yet, so explain the one-time setup with the user's own tag names. */
@@ -183,7 +186,7 @@ export function renderGrid(m: MonthModel, ui: GridUi): string {
     })
     .join("");
   const avg = m.totals.sleepAvg === null ? "" : `avg ${m.totals.sleepAvg.toFixed(1)}h`;
-  return `<section class="grid${ui.compact ? " compact" : ""}" style="${cols}" aria-label="${esc(monthTitle(m.month))} journal grid">
+  return `<section class="grid${ui.compact ? " compact" : ""}" style="${cols}; --open-h: ${OPEN_H}px" aria-label="${esc(monthTitle(m.month))} journal grid">
     ${m.columns.length ? "" : setupCard(ui.tags)}${banners(m, ui)}
     <div class="heads">
       <span></span><span class="label">Days</span>${heads}

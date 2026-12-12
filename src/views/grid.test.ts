@@ -139,14 +139,15 @@ describe("layout", () => {
   // Regression: rows once had no column template, so every cell stacked in the first column (seen in the live preview).
   it("sets one column template for heads, rows and totals", () => {
     const html = renderGrid(model(), ui(0));
-    expect(html).toContain('<section class="grid" style="--cols: 64px minmax(0, 1fr) repeat(2, 44px) 168px"');
+    // The title column keeps 120px however narrow the frame: seen live at 392px, it shrank to nothing and rows overlapped.
+    expect(html).toContain('<section class="grid" style="--cols: 64px minmax(120px, 1fr) repeat(2, 44px) 168px; --open-h: 168px"');
     expect(html).not.toMatch(/class="(heads|totals)" style=/);
   });
 
   // Regression: with no habits, repeat(0, 44px) voided the template and the rows collapsed (seen in the live preview).
   it("narrows every fixed column in compact mode (docked strip)", () => {
     const html = renderGrid(model(), { ...ui(0), compact: true });
-    expect(html).toContain('<section class="grid compact" style="--cols: 48px minmax(0, 1fr) repeat(2, 34px) 112px"');
+    expect(html).toContain('<section class="grid compact" style="--cols: 48px minmax(120px, 1fr) repeat(2, 34px) 112px; --open-h: 168px"');
     expect(html).toContain('<svg class="sleep" width="112"');
     // every other hour labelled, and a short sleep label that fits the narrow column
     expect(html).toContain(">5h</span>");
@@ -154,8 +155,13 @@ describe("layout", () => {
     expect(html).toContain("<b>7h</b></div>");
   });
 
+  it("gives CSS the open row's height, so its contents fit the row the sleep line was drawn for", () => {
+    // Seen live in a 392px strip: the wrapped title and preview pushed Open day into the next row.
+    expect(renderGrid(model(), ui(0))).toContain(`--open-h: ${OPEN_H}px`);
+  });
+
   it("emits a valid template with zero habit columns", () => {
-    expect(gridColumns(0)).toBe("--cols: 64px minmax(0, 1fr) 168px");
+    expect(gridColumns(0)).toBe("--cols: 64px minmax(120px, 1fr) 168px");
   });
 });
 
