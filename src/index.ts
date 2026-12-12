@@ -6,6 +6,7 @@ import { loadMonth, type MonthModel } from "./model";
 import { monthOf, nextMonth, prevMonth, todayDay, type Month } from "./month";
 import { isDocked, place, release, toggleDocked } from "./host";
 import { liveReloader } from "./live";
+import { watchTheme } from "./theme";
 import { SETTINGS, tagsFrom, viewFrom } from "./settings";
 import { renderCalendar } from "./views/calendar";
 import { renderGrid } from "./views/grid";
@@ -181,11 +182,6 @@ function onClick(e: MouseEvent): void {
   } else if (action === "prev" || action === "next" || action === "today" || action === "close") void effect(action);
 }
 
-async function applyTheme(): Promise<void> {
-  const cfg = await logseq.App.getUserConfigs();
-  document.documentElement.dataset.theme = cfg.preferredThemeMode === "dark" ? "dark" : "light";
-}
-
 async function open(): Promise<void> {
   state.view = viewFrom(logseq.settings);
   place();
@@ -205,8 +201,16 @@ function close(): void {
 
 async function main(): Promise<void> {
   logseq.useSettingsSchema(SETTINGS);
-  await applyTheme();
-  logseq.App.onThemeModeChanged(({ mode }) => (document.documentElement.dataset.theme = mode));
+  await watchTheme(
+    {
+      later: (fn, ms) => void setTimeout(fn, ms),
+      resolveThemeCssPropsVals: (names) => logseq.UI.resolveThemeCssPropsVals(names),
+      getUserConfigs: () => logseq.App.getUserConfigs(),
+      onThemeModeChanged: (cb) => void logseq.App.onThemeModeChanged(cb),
+      onThemeChanged: (cb) => void logseq.App.onThemeChanged(cb),
+    },
+    document.documentElement,
+  );
   document.addEventListener("keydown", onKey);
   window.addEventListener("resize", () => render());
   app().addEventListener("click", onClick);
