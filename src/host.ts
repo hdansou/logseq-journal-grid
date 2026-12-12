@@ -54,9 +54,15 @@ function containers(): HTMLElement[] {
 function frames(): DockFrame[] {
   return containers().map((el) => {
     const r = el.getBoundingClientRect();
-    const seq = el.getAttribute(DOCK_SEQ_ATTR);
-    return { pid: el.dataset.pid ?? "", visible: el.classList.contains("visible"), seq: seq === null ? null : Number(seq), left: r.left, right: r.right };
+    return { pid: el.dataset.pid ?? "", visible: el.classList.contains("visible"), seq: parseSeq(el.getAttribute(DOCK_SEQ_ATTR)), left: r.left, right: r.right };
   });
+}
+
+/** Another plugin's dock stamp, read as a finite number or unstamped: a NaN would make the dock order meaningless. */
+export function parseSeq(s: string | null): number | null {
+  if (s === null) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
 }
 
 const kebab = (k: string) => k.replace(/([A-Z])/g, "-$1").toLowerCase();

@@ -204,6 +204,19 @@ describe("values from the graph are checked, not trusted (security)", () => {
     expect(buildMonth(DEC, TODAY, DISC, { ...page, sleep: [[20261201, 7.5]] }).rows[0].sleep).toBe(7.5);
   });
 
+  it("keeps only sleep hours a night can have (0–24); a huge value once froze the sleep line", () => {
+    const at = (h: number) => buildMonth(DEC, TODAY, DISC, { ...page, sleep: [[20261201, h]] }).rows[0].sleep;
+    expect([at(1e16), at(-5), at(24.5)]).toEqual([null, null, null]);
+    expect([at(0), at(24)]).toEqual([0, 24]);
+  });
+
+  it("cleans a very long bracket-heavy block quickly (the preview regexes are quadratic on raw text)", () => {
+    const t0 = performance.now();
+    const m = buildMonth(DEC, TODAY, DISC, { ...page, blocks: [[20261201, "a0", "Title"], [20261201, "a1", "[".repeat(100_000)]] });
+    expect(performance.now() - t0).toBeLessThan(200);
+    expect(m.rows[0].preview.length).toBeLessThanOrEqual(281);
+  });
+
   it("reads only true and false as a logged habit", () => {
     const m = buildMonth(DEC, TODAY, DISC, { ...page, checks: [[20261201, JOG, "yes" as unknown as boolean]] });
     expect(m.rows[0].cells[JOG]).toBeNull();

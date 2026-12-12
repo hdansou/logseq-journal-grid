@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { containerStyle, hostCss } from "./host";
+import { containerStyle, hostCss, parseSeq } from "./host";
 
 const PID = "logseq-plugin-journal-grid";
 
@@ -31,5 +31,15 @@ describe("hostCss", () => {
   });
   it("keeps the toolbar button aligned either way", () => {
     expect(hostCss(PID, false, 0, 0, 40)).toContain(".journal-grid-btn");
+  });
+});
+
+describe("parseSeq", () => {
+  // Another plugin's stamp is outside our control; a NaN would make the whole dock order meaningless.
+  it("reads a dock stamp as a finite number, anything else as unstamped", () => {
+    expect(parseSeq("3")).toBe(3);
+    expect(parseSeq(null)).toBeNull();
+    expect(parseSeq("abc")).toBeNull();
+    expect(parseSeq("Infinity")).toBeNull();
   });
 });

@@ -43,8 +43,9 @@ export interface SleepGeometry {
 /** Line breaks at days without a value, so a missing night never looks like a straight trend. */
 export function sleepGeometry(rows: DayRow[], openRow: number | null, cursorRow: number, width: number = SIZES.wide.sleep): SleepGeometry {
   const values = rows.map((r) => r.sleep).filter((h): h is number => h !== null);
-  const lo = Math.min(5, ...values.map(Math.floor));
-  const hi = Math.max(11, ...values.map(Math.ceil));
+  // Bounded to a day's hours whatever reaches it (the model also drops values outside 0–24).
+  const lo = Math.max(0, Math.min(5, ...values.map(Math.floor)));
+  const hi = Math.min(24, Math.max(11, ...values.map(Math.ceil)));
   const x = (h: number) => +(14 + ((h - lo) / (hi - lo)) * (width - 28)).toFixed(1);
   const ticks: SleepGeometry["ticks"] = [];
   for (let h = lo; h <= hi; h++) ticks.push({ label: `${h}h`, x: x(h) });

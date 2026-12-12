@@ -65,9 +65,16 @@ export function cleanText(raw: string, refs: Map<string, string>): string {
 
 const cap = (s: string): string => (s.length > PREVIEW_MAX ? s.slice(0, PREVIEW_MAX) + "…" : s);
 
+/**
+ * The cleaning regexes are quadratic on a long line without closing brackets, so raw text is cut first: the preview
+ * keeps PREVIEW_MAX characters, and markup removed by cleaning never needs more than a few times that.
+ */
+const RAW_MAX = PREVIEW_MAX * 4;
+const clean = (raw: string, refs: Map<string, string>): string => cleanText(raw.slice(0, RAW_MAX), refs);
+
 function titleAndPreview(titleProp: string | undefined, blocks: string[], refs: Map<string, string>) {
-  const lines = blocks.flatMap((b) => b.split("\n")).map((l) => cleanText(l, refs)).filter(Boolean);
-  if (titleProp) return { title: cleanText(titleProp, refs) || "Untitled", preview: cap(lines.join(" ")) };
+  const lines = blocks.flatMap((b) => b.split("\n")).map((l) => clean(l, refs)).filter(Boolean);
+  if (titleProp) return { title: clean(titleProp, refs) || "Untitled", preview: cap(lines.join(" ")) };
   const [first, ...rest] = lines;
   return { title: first ?? "Untitled", preview: cap(rest.join(" ")) };
 }
@@ -82,7 +89,8 @@ export function buildMonth(month: Month, today: JournalDay, disc: Discovery, dat
   const pages = new Map(data.pages);
   // Values from the graph are checked, not trusted: sleep hours go into HTML and SVG unescaped as numbers.
   const titles = new Map(data.titles.filter(([, t]) => typeof t === "string"));
-  const sleep = new Map(data.sleep.filter(([, h]) => typeof h === "number" && Number.isFinite(h)));
+  // ...and only hours a night can have: an extreme value once made the sleep line's tick loop run forever.
+  const sleep = new Map(data.sleep.filter(([, h]) => typeof h === "number" && Number.isFinite(h) && h >= 0 && h <= 24));
   const refs = new Map(data.refs.filter(([, t]) => typeof t === "string"));
   const checks = new Map(data.checks.filter(([, , v]) => typeof v === "boolean").map(([d, ident, v]) => [`${d} ${ident}`, v]));
   const blocks = group(data.blocks.filter(([, , t]) => typeof t === "string").map(([d, o, t]): [JournalDay, [string, string]] => [d, [o, t]]));

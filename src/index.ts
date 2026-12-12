@@ -208,6 +208,8 @@ function close(): void {
 
 async function main(): Promise<void> {
   logseq.useSettingsSchema(SETTINGS);
+  // Disabled, reloaded or updated while docked: give up the host observers and resize listener with the frame.
+  logseq.beforeunload(async () => release());
   await watchTheme(
     {
       later: (fn, ms) => void setTimeout(fn, ms),

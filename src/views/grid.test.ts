@@ -135,6 +135,13 @@ describe("empty and setup states", () => {
   });
 });
 
+describe("sleepGeometry bounds", () => {
+  it("never draws more than a day's worth of hour ticks, whatever values reach it", () => {
+    const rows = model().rows.map((r, i) => ({ ...r, sleep: i === 0 ? 1e6 : r.sleep }));
+    expect(sleepGeometry(rows, null, 0).ticks.length).toBeLessThanOrEqual(25);
+  });
+});
+
 describe("layout", () => {
   // Regression: rows once had no column template, so every cell stacked in the first column (seen in the live preview).
   it("sets one column template for heads, rows and totals", () => {
