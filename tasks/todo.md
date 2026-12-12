@@ -33,7 +33,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: missing day 9, future days, empty journal → "Untitled", `[[link]]`/`#tag` stripped from titles, totals count only past logged days
       Est: ~40 min
 
-- [ ] **5. Writes + keyboard reducer (RED→GREEN)** — `src/writes.ts`, `src/keys.ts` + tests
+- [x] **5. Writes + keyboard reducer (RED→GREEN)** — `src/writes.ts`, `src/keys.ts` + tests
       `nextState`, write op chosen per state (upsert true / upsert false / remove), optimistic apply + rollback; pure reducer for cursor (j/k/h/l/t/[ ]/space/enter) with clamps and future/missing guards
       Test: mocked `logseq.Editor` call shapes; rollback on rejection; cursor never lands outside rows/columns; space on a future day is a no-op with a notice
       Est: ~40 min
@@ -78,3 +78,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Task 2: Done — src/month.ts, 7 tests green.
 - [x] Task 3: Done — src/discovery.ts, 10 tests; DISCOVERY_QUERY checked live against the Demo graph. A property tagged only #bad-habit also counts as a habit (friendlier than requiring both tags).
 - [x] Task 4: Done — src/model.ts (18 tests), discovery now also finds the `title` property by name. Every query in monthQueries checked live. Found: number/text property values are entities in Datalog (join via :logseq.property/value / :block/title); recorded in api-notes. vitest config → .mts (silences the CJS warning).
+- [x] Task 5: Done — src/writes.ts (cycle + optimistic write + per-cell rollback), src/keys.ts (pure reducer, `v` toggles view). Model now carries `columns`; totalsOf extracted. 48 tests.

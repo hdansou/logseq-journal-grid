@@ -2,7 +2,7 @@
  * The month model: one row per day, built from a handful of scalar Datalog queries (see docs/api-notes.md for why
  * tuples and not pulls, and why number/text values need a join).
  */
-import type { Discovery, Loaded } from "./discovery";
+import type { Column, Discovery, Loaded } from "./discovery";
 import { daysIn, journalDay, range, weekday, type JournalDay, type Month } from "./month";
 
 export type Cell = boolean | null;
@@ -28,6 +28,7 @@ export interface Totals {
 
 export interface MonthModel {
   month: Month;
+  columns: Column[];
   rows: DayRow[];
   totals: Totals;
 }
@@ -102,15 +103,16 @@ export function buildMonth(month: Month, today: JournalDay, disc: Discovery, dat
     });
   }
 
+  return { month, columns: disc.columns, rows, totals: totalsOf(rows, disc.columns.map((c) => c.ident)) };
+}
+
+/** Totals over journal pages up to today; recomputed after every optimistic write. */
+export function totalsOf(rows: DayRow[], idents: string[]): Totals {
   const past = rows.filter((r) => r.pageUuid && !r.future);
   const yes: Record<string, number> = {};
-  for (const c of disc.columns) yes[c.ident] = past.filter((r) => r.cells[c.ident] === true).length;
+  for (const ident of idents) yes[ident] = past.filter((r) => r.cells[ident] === true).length;
   const hours = past.map((r) => r.sleep).filter((h): h is number => h !== null);
-  return {
-    month,
-    rows,
-    totals: { logged: past.length, yes, sleepAvg: hours.length ? hours.reduce((a, h) => a + h, 0) / hours.length : null },
-  };
+  return { logged: past.length, yes, sleepAvg: hours.length ? hours.reduce((a, h) => a + h, 0) / hours.length : null };
 }
 
 /** One query per MonthData key; null where discovery found nothing to ask for. */
