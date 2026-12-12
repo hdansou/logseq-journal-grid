@@ -16,3 +16,9 @@ First release: a month of your Logseq DB journal as a days × habits grid, logge
 - Live updates: edits made in Logseq, and newly tagged properties, show up without reopening.
 - Setup card when no habit is tagged yet, and notes for months without journals.
 - Settings: opening view, habit / bad-habit / sleep tag names, day-title property.
+
+### Security
+- Values read from the graph are checked before use: property ids before they go into queries, sleep hours (0–24) before they are drawn, habit checks and text by type. An extreme sleep value could otherwise freeze the grid.
+- Long journal lines are cut before the preview is cleaned, so a pasted wall of brackets can't stall the grid.
+- Host listeners are removed when the plugin unloads.
+- Release workflow: read-only build job, a separate job holds the write token, install scripts skipped, the third-party release action pinned to a commit.

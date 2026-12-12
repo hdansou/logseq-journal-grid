@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Record the Discord teaser from a test-logseq-desktop instance (port 9333) that has Journal Grid loaded and the
+# Record the Discord teaser from a test-logseq-desktop instance (port 9347, or PORT=) that has Journal Grid loaded and the
 # example December seeded (scripts/e2e/seed-month.js), then encode docs/media/journal-grid-teaser.mp4.
 # Frames are CDP screencast frames; their timestamps drive the encode, so the video runs in real time.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$here/../.." && pwd)
 S=~/.claude/skills/test-logseq-desktop/scripts
 work=$(mktemp -d); mkdir "$work/frames"
-node "$S/frame.mjs" "$here/reset.js" --frame journal-grid
-DIR="$work/frames" node "$S/frame.mjs" "$here/teaser.js" --frame journal-grid
+node "$S/frame.mjs" "$here/reset.js" --frame journal-grid --port "${PORT:-9347}"
+REPO="$repo" DIR="$work/frames" node "$S/frame.mjs" "$here/teaser.js" --frame journal-grid --port "${PORT:-9347}"
 python3 - "$work" <<'PY'
 import os, re, sys
 w = sys.argv[1]; fs = sorted(os.listdir(f"{w}/frames"))

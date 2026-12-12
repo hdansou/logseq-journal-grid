@@ -1,17 +1,20 @@
-# Journal Grid
+# <img src="icon.svg" width="40" height="40" align="top" alt=""> Journal Grid
 
 Your Logseq DB journal as a month: one row per day, one column per habit, and your sleep drawn as a line down the side. The grid is where you log, not only a report: a click or a key press writes the property to that day's journal page.
 
-![Journal Grid docked beside a journal page, Inkwell Slate dark theme](docs/screenshots/grid-inkwell-dark.png)
+![Journal Grid docked beside today's journal page (Inkwell Slate dark theme)](docs/screenshots/grid-docked-dark.jpg)
 
 - **Habits are your own properties.** Tag a checkbox property `#habit` and it becomes a column. Tag it `#bad-habit` too and it shows in the theme's red.
 - **Three states per cell:** done, not done, not logged. "Didn't do it" stays different from "didn't write it down", so totals stay honest.
 - **Sleep as a line.** Tag a number property `#sleep-hours` and each night's hours are drawn down the side.
 - **Calendar view.** The same month as a calendar: colour it by one habit and see each habit's streak.
-- **Keyboard-first**, and it follows the theme you have loaded in Logseq, light or dark.
+- **Keyboard-first.** Every action has a key; see below.
+- **Matches your theme.** Colours and font come from the theme loaded in Logseq, light or dark, and follow it when you switch.
 - **Docks beside your notes**, next to other docked plugins such as OutlineCanvas, or goes full screen.
 
-![Calendar view coloured by one habit](docs/screenshots/calendar-light.png)
+| The same grid in the light theme | Calendar, coloured by Jogging |
+|---|---|
+| ![Journal Grid in the Inkwell Slate light theme](docs/screenshots/grid-docked-light.jpg) | ![Calendar view coloured by one habit, with streaks](docs/screenshots/calendar-dark.jpg) |
 
 ## Setup
 
@@ -72,7 +75,7 @@ npm run typecheck
 npm run build      # dist/
 ```
 
-`scripts/e2e/` seeds an example month and renders the views against a live graph; `scripts/teaser/` records the teaser video from a test instance of the desktop app. The spec is in `docs/spec.md`, the task log in `tasks/todo.md`.
+`scripts/e2e/` seeds an example month and renders the views against a live graph. `scripts/teaser/make-teaser.sh` records the teaser video from a test instance of the desktop app (port 9347 by default, `PORT=` to change; it refuses to run on any graph but `JG-Test`). The spec is in `docs/spec.md`, the task log in `tasks/todo.md`.
 
 ## License
 

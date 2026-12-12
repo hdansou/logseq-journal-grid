@@ -1,9 +1,20 @@
 async ({ page, frame }) => {
+  // Refuse to touch any graph but the throwaway one: another session can switch a shared test instance.
+  const graph = await page.evaluate(() => logseq.api.get_current_graph()?.name);
+  if (graph !== `logseq_db_${process.env.GRAPH ?? "JG-Test"}`) throw new Error(`refusing to run on ${graph}`);
   const fs = require("node:fs");
   const DIR = process.env.DIR;
   const sleep = (ms) => page.waitForTimeout(ms);
   await page.setViewportSize({ width: 1440, height: 810 });
-  await page.evaluate(() => logseq.api.push_state("page", { name: "dec 11th, 2026" }));
+  const fs0 = require("node:fs");
+  const icon = fs0.readFileSync(require("node:path").join(process.env.REPO, "icon.svg"), "utf8").replace(/width="64" height="64"/, 'width="132" height="132"');
+  const now = new Date();
+  const DAY = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const todayName = await page.evaluate(async (d) => (await logseq.api.datascript_query(`[:find ?n :where [?p :block/journal-day ${d}] [?p :block/name ?n]]`))[0]?.[0], DAY);
+  if (!todayName) throw new Error(`no journal page for ${DAY}: seed today first`);
+  // Start in light; the theme scene switches to dark live.
+  await page.evaluate(() => logseq.api.set_theme_mode("light"));
+  await page.evaluate((n) => logseq.api.push_state("page", { name: n }), todayName);
   await sleep(1200);
 
   // --- overlays in the host page: title card, caption, a visible pointer ---
@@ -18,9 +29,9 @@ async ({ page, frame }) => {
       #t-card .k { font: 600 22px/1 -apple-system, system-ui; letter-spacing: .18em; text-transform: uppercase; color: #6fd8b4; }
       #t-card h1 { font: 500 112px/1.02 Georgia, "Times New Roman", serif; margin: 22px 0 18px; }
       #t-card p { font: 400 34px/1.35 -apple-system, system-ui; margin: 0; color: #b9cfca; max-width: 900px; }
-      #t-card .dots { display: flex; gap: 12px; margin-top: 44px; }
-      #t-card .dots i { width: 34px; height: 34px; border-radius: 9px; background: #12a37c; }
-      #t-card .dots i.b { background: #e8613c; } #t-card .dots i.u { background: transparent; border: 2px solid #3b5f5a; }
+      #t-card .icon { margin-bottom: 30px; filter: drop-shadow(0 14px 30px rgba(0,0,0,.35)); }
+      #t-card .icon svg { display: block; }
+      #t-card .meta { margin-top: 40px; font: 500 24px/1 -apple-system, system-ui; color: #6fd8b4; letter-spacing: .02em; }
       #t-cap { position: fixed; left: 48px; bottom: 48px; z-index: 99999; pointer-events: none; max-width: 760px; padding: 20px 28px; border-radius: 18px;
         background: rgba(10, 30, 29, .92); color: #f2faf7; font: 600 32px/1.25 -apple-system, system-ui; box-shadow: 0 18px 50px rgba(0,0,0,.25);
         opacity: 0; transform: translateY(14px); transition: opacity .4s ease, transform .4s ease; }
@@ -47,8 +58,8 @@ async ({ page, frame }) => {
     window.__t.cur(700, 500, false);
   });
   const t = (fn, ...a) => page.evaluate(([fn, a]) => window.__t[fn](...a), [fn, a]);
-  const dots = `<div class="dots"><i></i><i></i><i class="u"></i><i></i><i class="b"></i><i class="u"></i><i></i></div>`;
-  await t("card", `<div class="k">Logseq DB plugin</div><h1>Journal Grid</h1><p>Your journal as a month: habits, sleep and streaks, logged right where you write.</p>${dots}`);
+  const mark = `<div class="icon">${icon}</div>`;
+  await t("card", `${mark}<div class="k">Logseq DB plugin</div><h1>Journal Grid</h1><p>Your journal as a month: habits, sleep and streaks, logged right where you write.</p>`);
 
   // --- record ---
   const cdp = await page.context().newCDPSession(page);
@@ -91,19 +102,26 @@ async ({ page, frame }) => {
   // 3. log a habit: the day's page on the left updates live
   await t("cap", "One click logs it", "written straight into the day’s page");
   await sleep(600);
-  await click(frame().locator('.cell[data-day="20261211"][data-col="0"]'), 1700);
-  await click(frame().locator('.cell[data-day="20261211"][data-col="4"]'), 900);
-  await click(frame().locator('.cell[data-day="20261211"][data-col="4"]'), 1100);
+  // Read 5+ pages (col 2) and Smoking (col 4) start unlogged today; reset.js clears them again.
+  await click(frame().locator(`.cell[data-day="${DAY}"][data-col="2"]`), 1700);
+  await click(frame().locator(`.cell[data-day="${DAY}"][data-col="4"]`), 900);
+  await click(frame().locator(`.cell[data-day="${DAY}"][data-col="4"]`), 1100);
   await t("cap", "Bad habits in red. Sleep as a line.", "yes · no · not logged: three states per cell");
   await page.evaluate(() => { const c = document.getElementById("t-cur"); c.style.opacity = "0"; });
   await sleep(2600);
 
-  // 4. full screen
+  // 4. follows the theme: switch Logseq to dark, the grid follows
+  await t("cap", "It wears your Logseq theme", "colours and font follow it, light or dark");
+  await sleep(1500);
+  await page.evaluate(() => logseq.api.set_theme_mode("dark"));
+  await sleep(2600);
+
+  // 5. full screen
   await t("cap", "Go full screen for the big picture");
   await sleep(500);
   await click(frame().locator('[data-action="dock"]'), 2200);
 
-  // 5. calendar with lenses and streaks
+  // 6. calendar with lenses and streaks
   await t("cap", "…or flip to a calendar", "colour the month by one habit, streaks included");
   await sleep(500);
   await click(frame().locator('[data-action="view"][data-view="calendar"]'), 1300);
@@ -115,7 +133,7 @@ async ({ page, frame }) => {
   await sleep(500);
 
   // end card
-  await t("card", `<div class="k">Logseq DB plugin</div><h1>Journal Grid</h1><p>Habits · sleep · calendar · keyboard-first.<br>Tag a property <b style="color:#6fd8b4">#habit</b> and it becomes a column.</p>${dots}`);
+  await t("card", `${mark}<div class="k">Logseq DB plugin</div><h1>Journal Grid</h1><p>Habits · sleep · calendar · keyboard-first.<br>Tag a property <b style="color:#6fd8b4">#habit</b> and it becomes a column.</p><div class="meta">v1.0.0 · free and open source</div>`);
   await sleep(3800);
   await cdp.send("Page.stopScreencast");
   await sleep(300);
@@ -124,14 +142,14 @@ async ({ page, frame }) => {
   await frame().locator('[data-action="view"][data-view="grid"]').click();
   await frame().locator('[data-action="dock"]').click();
   await frame().locator("body").press("Escape");
-  await page.evaluate(async () => {
+  await page.evaluate(async (day) => {
     document.getElementById("teaser")?.remove();
     const q = (s) => logseq.api.datascript_query(s);
-    const u = (await q('[:find ?u :where [?p :block/journal-day 20261211] [?p :block/uuid ?u]]'))[0][0];
-    for (const name of ["Jogging", "Smoking"]) {
+    const u = (await q(`[:find ?u :where [?p :block/journal-day ${day}] [?p :block/uuid ?u]]`))[0][0];
+    for (const name of ["Read 5+ pages", "Smoking"]) {
       const i = (await q(`[:find ?i :where [?p :block/title "${name}"] [?p :logseq.property/type :checkbox] [?p :db/ident ?i]]`))[0][0];
       await logseq.api.remove_block_property(u, i);
     }
-  });
+  }, DAY);
   return { frames: n };
 }

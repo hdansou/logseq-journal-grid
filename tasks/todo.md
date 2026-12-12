@@ -3,7 +3,7 @@
 Spec: ../docs/spec.md
 Prototype: ../docs/prototype/project/Expanded.dc.html (Calendar.dc.html for task 10)
 Started: 2026-12-11
-Status: release prep (v1.0.0); task 11 has a real-mouse pass left
+Status: released v1.0.0 (2026-12-12, private repo); task 11 has a real-mouse pass left
 
 Every task ends with `npm run typecheck && npm test && npm run build` green and one commit (`… (TASKS n)`).
 
