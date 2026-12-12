@@ -153,7 +153,7 @@ export function setupCard(t: Tags): string {
     <h2>Set up your habits</h2>
     <ol>
       <li>Create a <b>checkbox</b> property for each habit (for example Jogging), and tag it <code>#${esc(t.habit)}</code>.</li>
-      <li>Tag habits you want to avoid with <code>#${esc(t.badHabit)}</code> too; they turn orange when done.</li>
+      <li>Tag habits you want to avoid with <code>#${esc(t.badHabit)}</code> too; they show in red when done.</li>
       <li>Create a <b>number</b> property for hours slept and tag it <code>#${esc(t.sleep)}</code>.</li>
     </ol>
     <p>Columns appear as soon as a property is tagged. The tag names can be changed in the plugin settings.</p>

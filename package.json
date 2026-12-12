@@ -1,10 +1,29 @@
 {
   "name": "logseq-plugin-journal-grid",
   "author": "Danzu",
-  "version": "0.0.0",
-  "description": "A month of Logseq DB journals as a days × habits grid with a sleep line; log habits from the grid",
+  "version": "1.0.0",
+  "description": "Your Logseq DB journal as a month: one row per day, one column per habit property, a sleep line, and a calendar with streaks. Log habits from the grid.",
   "license": "MIT",
-  "keywords": ["logseq", "logseq-plugin", "journal", "habit-tracker", "sleep"],
+  "keywords": [
+    "logseq",
+    "logseq-plugin",
+    "logseq-db",
+    "journal",
+    "habit-tracker",
+    "sleep"
+  ],
+  "private": true,
+  "homepage": "https://github.com/hdansou/logseq-journal-grid#readme",
+  "bugs": {
+    "url": "https://github.com/hdansou/logseq-journal-grid/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hdansou/logseq-journal-grid.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "main": "dist/index.html",
   "scripts": {
     "dev": "vite",
@@ -16,8 +35,13 @@
   "logseq": {
     "id": "logseq-plugin-journal-grid",
     "title": "Journal Grid",
+    "icon": "./icon.svg",
     "main": "dist/index.html",
-    "unsupportedGraphType": "file"
+    "supportsDB": true,
+    "supportsDBOnly": true,
+    "unsupportedGraphType": "file",
+    "minSDKVersion": "0.3.6",
+    "effect": true
   },
   "devDependencies": {
     "@logseq/libs": "^0.3.6",
@@ -25,5 +49,8 @@
     "vite": "^8.0.16",
     "vite-plugin-logseq": "^1.1.2",
     "vitest": "^4.1.5"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
   }
 }

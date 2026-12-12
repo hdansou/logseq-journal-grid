@@ -24,7 +24,7 @@ export const SETTINGS: SettingSchemaDesc[] = [
     type: "string",
     default: "bad-habit",
     title: "Bad-habit tag",
-    description: "Habits also tagged with this show orange when done, and their total counts days.",
+    description: "Habits also tagged with this show in red when done, and their total counts days.",
   },
   {
     key: "sleepTag",

@@ -3,7 +3,7 @@
 Spec: ../docs/spec.md
 Prototype: ../docs/prototype/project/Expanded.dc.html (Calendar.dc.html for task 10)
 Started: 2026-12-11
-Status: in-progress
+Status: release prep (v1.0.0); task 11 has a real-mouse pass left
 
 Every task ends with `npm run typecheck && npm test && npm run build` green and one commit (`… (TASKS n)`).
 
@@ -68,7 +68,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: smoke script passes; checklist in progress log all ticked
       Est: ~45 min
 
-- [ ] **12. Review** — run code-review on the full changeset; status → done
+- [x] **12. Review** — run code-review on the full changeset; status → done
       Est: ~20 min
 
 ### Progress Log
@@ -87,3 +87,17 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Task 9: Done in code — src/live.ts (debounce 500 ms, waits for in-flight writes instead of naive echo-ignoring, skips while hidden, never overlaps; 5 fake-timer tests). DB.onChanged and settings changes poke it. **"Tagging a property adds a column without reload" is checked live in task 11.** 92 tests.
 - [x] Task 10: Done — src/views/calendar.ts (Monday-first tiles with title, marks, sleep bar; lens picker with counts and streaks; selected-day panel with Open day), `streak` in model.ts (skips days without a journal, today counts only once yes), Grid/Calendar toggle in the header plus `v`, view remembered in settings. Previewed on the example December (wide light, docked dark): the live look caught a class clash where the sleep bar reused `.bar`, the header class, and blew the header up. Renamed + regression test. 106 tests. Note: in the calendar, j/k still move one day and h/l one habit, the same as the grid.
 - [~] Task 11 (desktop app, 2026-12-11): second Logseq-DB instance on a throwaway graph JG-Test, plugin loaded from the repo folder (now in the shared dev-plugin list), properties created via `logseq upsert property`, December seeded with seed-month.js. Passed through CDP: clicks cycle unset→yes→no→unset and store true/false/removed; j/k/h/l + space write; edits in Logseq and a newly tagged #habit property appear live (~1.5 s); docks left of OutlineCanvas v1.3.0 (unstamped) with margin = both widths, slides back when it closes; Open day navigates and keeps the strip; full-screen toggle and back; v → calendar, lens, view saved; Esc closes and releases the margin. **Found 3 bugs:** (1) at 392px (40vw of a 980px window) the title column collapsed and rows overlapped → title keeps 120px and the grid scrolls sideways; (2) the open row's wrapped title + preview pushed Open day into the next row → body is exactly --open-h tall, preview gives way; (3) discovery sorted fractional order keys with localeCompare → by char code. Not yet: real-mouse clicks, dark theme in the app. 108 tests.
+
+## Production-hardening pass (2026-12-12)
+
+Applied (punch list A, C, D, E plus a security audit; the standards port #0 is deferred to after 1.0.0):
+- [x] A1 mod+shift+j closes the grid while the frame has focus (`isToggleChord`, tested); A2 toolbar button toggles.
+- [x] C README rewritten (setup, keys, settings, privacy, install), CHANGELOG 1.0.0, icon.svg, manifest fields (`supportsDB`, `supportsDBOnly`, `minSDKVersion` 0.3.6, `icon`, `effect: true` because host.ts reads `parent.document` for the dock order).
+- [x] D `dompurify` override ^3.5.1 (resolved 3.5.1; lodash-es, picomatch, postcss already resolve patched). `npm audit`: 0.
+- [x] E publish.yml from the release template (typecheck + test before the zip); both workflows on Node 26 (current LTS); .gitignore widened; the teaser video stays untracked (docs/media/).
+- [x] Security: values from the graph are checked, not trusted. Property idents must be keyword-shaped before they go into Datalog (else skipped with a notice); sleep values must be finite numbers (they reach HTML/SVG unescaped), checks must be booleans, title/block/ref text must be strings. All view text already went through `esc()`; no secrets, no network, no eval. 125 tests.
+- [x] Checked in the desktop app: toolbar toggle, chord in the frame, grid renders.
+
+Deferred:
+- [ ] #0 Port to the plugin standard (bun, Biome, stricter tsconfig flags, `sdk.ts` seam).
+- [ ] Task 11 real-mouse pass; `web: true` only after a run in app.logseq.com.
