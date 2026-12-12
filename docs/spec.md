@@ -24,7 +24,7 @@ Variant B, expanded row: `docs/prototype/project/Expanded.dc.html` (canvas: http
 2. **Habit columns are properties tagged `#habit`.** A property also tagged `#bad-habit` uses the bad polarity: orange when yes, and its total reads "N days" instead of "N/M". Tag names are settings (`habitTag`, `badHabitTag`). *Because* this mirrors OutlineCanvas's `semantic-connector` discovery and is rename-safe. Alternatives: properties of a `#Day` tag, or names in settings.
 3. **A tagged property that isn't a checkbox is skipped**, with one line in the panel: "Reading is a number property; habits must be checkboxes."
 4. **Column order** follows the properties' `:block/order` on the tag page, falling back to the title. (Check in task 1 whether the tag page gives a usable order.)
-5. **Sleep = a number property tagged `#sleep`** (tag name is a setting). It holds hours (e.g. 7.5). The open row shows "7.5h of sleep"; there are no bed or wake times in v1. If several properties carry the tag, the first wins.
+5. **Sleep = a number property tagged `#sleep-hours`** (tag name is a setting). Not `#sleep`: Logseq matches names regardless of case, so a `sleep` tag is easily confused with a property called Sleep (decided 2026-12-11). It holds hours (e.g. 7.5). The open row shows "7.5h of sleep"; there are no bed or wake times in v1. If several properties carry the tag, the first wins.
 6. **Day title** = the page's `title` property if set, else the text of its first top-level block with markup stripped and cut to one line. Empty journal → "Untitled".
 7. **Days with no journal page** show a dimmed empty row with no cells. Creating the page is out of scope for v1.
 8. **Future days** are dimmed and read-only.

@@ -1,7 +1,8 @@
 # E2E fixtures and preview
 
-Drive the Logseq dev web app (:3001) through `playwright-cli`. Everything here targets the in-memory **Demo** graph,
-which a page reload wipes.
+Drive the Logseq dev web app (:3001) through `playwright-cli`. Everything here targets the **Demo** graph of the
+playwright profile, never a real one. In this build the Demo graph survives a page reload; the scripts are idempotent,
+so re-running them on top of existing data is fine (`make-property.sh` skips properties that exist).
 
 ## Example month (December 2026)
 
@@ -9,7 +10,7 @@ which a page reload wipes.
 # 1. a page must be open; the properties are made through the UI because plugins cannot create user properties
 scripts/e2e/make-property.sh Checkbox "Jogging" "Meditation" "Read 5+ pages" "5h+ screentime" "Smoking"
 scripts/e2e/make-property.sh Number "Sleep"
-# 2. tag them (#habit, #bad-habit, #sleep) and write Dec 1–11 (Dec 9 left out) with titles, yes/no/unset values, sleep
+# 2. tag them (#habit, #bad-habit, #sleep-hours) and write Dec 1–11 (Dec 9 left out) with titles, yes/no/unset values, sleep
 scripts/e2e/seed-month.sh
 ```
 
@@ -33,4 +34,4 @@ keys need the real plugin.
 - An absolutely positioned `lui-box` in Logseq's page layout intercepts pointer events, so `make-property.sh` clicks
   "Add/Set property" with a DOM `.click()`.
 - `get_page("sleep")` returns the **Sleep property** (names match case-insensitively), not a `#sleep` tag. Look tags up
-  by `:logseq.class/Tag`.
+  by `:logseq.class/Tag`. This is why the default sleep tag is `sleep-hours`.

@@ -19,7 +19,7 @@ export const SETTINGS: SettingSchemaDesc[] = [
   {
     key: "sleepTag",
     type: "string",
-    default: "sleep",
+    default: "sleep-hours",
     title: "Sleep tag",
     description: "The number property tagged with this holds hours slept.",
   },
@@ -38,7 +38,7 @@ export function tagsFrom(s: Record<string, unknown> | undefined): Tags {
   return {
     habit: str(s?.habitTag, "habit"),
     badHabit: str(s?.badHabitTag, "bad-habit"),
-    sleep: str(s?.sleepTag, "sleep"),
+    sleep: str(s?.sleepTag, "sleep-hours"),
     titleProp: str(s?.titleProperty, "title"),
   };
 }

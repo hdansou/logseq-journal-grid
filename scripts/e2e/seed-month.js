@@ -18,14 +18,14 @@ void (window.__jgSeed = (async function () {
   var missing = HABITS.concat(["Sleep"]).filter(function (n) { return !prop[n]; });
   if (missing.length) return { error: "create these properties first: " + missing.join(", ") };
 
-  // --- tag them: #habit on all five, #bad-habit on the last two, #sleep on Sleep ---
+  // --- tag them: #habit on all five, #bad-habit on the last two, #sleep-hours on Sleep ---
   out.step = "tags";
   // Look tags up by their Tag class: get_page("sleep") would return the Sleep *property* (names match case-insensitively).
   async function tag(name) {
     var hit = await api.datascript_query('[:find ?u :where [?t :block/tags :logseq.class/Tag] [?t :block/title "' + name + '"] [?t :block/uuid ?u]]');
     return hit.length ? { uuid: hit[0][0] } : api.create_tag(name);
   }
-  var habit = await tag("habit"), bad = await tag("bad-habit"), sleep = await tag("sleep");
+  var habit = await tag("habit"), bad = await tag("bad-habit"), sleep = await tag("sleep-hours");
   for (var h = 0; h < HABITS.length; h++) {
     out.step = "tag " + HABITS[h];
     await api.add_block_tag(prop[HABITS[h]].uuid, habit.uuid);
@@ -33,7 +33,7 @@ void (window.__jgSeed = (async function () {
     if (h >= 3) { await api.add_block_tag(prop[HABITS[h]].uuid, bad.uuid); out.tagged.push(HABITS[h] + " #bad-habit"); }
   }
   await api.add_block_tag(prop.Sleep.uuid, sleep.uuid);
-  out.tagged.push("Sleep #sleep");
+  out.tagged.push("Sleep #sleep-hours");
 
   // --- eleven days; Dec 9 has no journal on purpose ---------------------------
   // [day, title line, more text, [jog, med, read, screen, smoke] (1 yes, 0 no, null unset), sleep hours]
