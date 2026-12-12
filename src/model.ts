@@ -80,11 +80,12 @@ function group<K, V>(pairs: [K, V][]): Map<K, V[]> {
 
 export function buildMonth(month: Month, today: JournalDay, disc: Discovery, data: MonthData): MonthModel {
   const pages = new Map(data.pages);
-  const titles = new Map(data.titles);
-  const sleep = new Map(data.sleep);
-  const refs = new Map(data.refs);
-  const checks = new Map(data.checks.map(([d, ident, v]) => [`${d} ${ident}`, v]));
-  const blocks = group(data.blocks.map(([d, o, t]): [JournalDay, [string, string]] => [d, [o, t]]));
+  // Values from the graph are checked, not trusted: sleep hours go into HTML and SVG unescaped as numbers.
+  const titles = new Map(data.titles.filter(([, t]) => typeof t === "string"));
+  const sleep = new Map(data.sleep.filter(([, h]) => typeof h === "number" && Number.isFinite(h)));
+  const refs = new Map(data.refs.filter(([, t]) => typeof t === "string"));
+  const checks = new Map(data.checks.filter(([, , v]) => typeof v === "boolean").map(([d, ident, v]) => [`${d} ${ident}`, v]));
+  const blocks = group(data.blocks.filter(([, , t]) => typeof t === "string").map(([d, o, t]): [JournalDay, [string, string]] => [d, [o, t]]));
 
   const rows: DayRow[] = [];
   for (let n = 1; n <= daysIn(month); n++) {

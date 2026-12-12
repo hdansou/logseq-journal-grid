@@ -191,3 +191,35 @@ describe("streak", () => {
     expect(streak(buildMonth({ year: 2026, month: 11 }, TODAY, DISC, EMPTY), JOG, TODAY)).toBe(0);
   });
 });
+
+describe("values from the graph are checked, not trusted (security)", () => {
+  // The view puts sleep hours into HTML and SVG unescaped because they are numbers; a string there would be markup
+  // running inside the plugin frame, which can call the Logseq API.
+  const page = { ...EMPTY, pages: [[20261201, "u1"]] as [number, string][] };
+
+  it("drops a sleep value that isn't a finite number", () => {
+    const m = buildMonth(DEC, TODAY, DISC, { ...page, sleep: [[20261201, '<img src=x onerror="alert(1)">' as unknown as number]] });
+    expect(m.rows[0].sleep).toBeNull();
+    expect(buildMonth(DEC, TODAY, DISC, { ...page, sleep: [[20261201, Number.NaN]] }).rows[0].sleep).toBeNull();
+    expect(buildMonth(DEC, TODAY, DISC, { ...page, sleep: [[20261201, 7.5]] }).rows[0].sleep).toBe(7.5);
+  });
+
+  it("reads only true and false as a logged habit", () => {
+    const m = buildMonth(DEC, TODAY, DISC, { ...page, checks: [[20261201, JOG, "yes" as unknown as boolean]] });
+    expect(m.rows[0].cells[JOG]).toBeNull();
+  });
+
+  it("ignores a title property value that isn't text instead of failing the month", () => {
+    const m = buildMonth(DEC, TODAY, DISC, { ...page, titles: [[20261201, 42 as unknown as string]], blocks: [[20261201, "a0", "First block"]] });
+    expect(m.rows[0].title).toBe("First block");
+  });
+
+  it("skips block and ref text that isn't a string", () => {
+    const m = buildMonth(DEC, TODAY, DISC, {
+      ...page,
+      blocks: [[20261201, "a0", null as unknown as string], [20261201, "a1", "Real text"]],
+      refs: [["r1", 7 as unknown as string]],
+    });
+    expect(m.rows[0].title).toBe("Real text");
+  });
+});

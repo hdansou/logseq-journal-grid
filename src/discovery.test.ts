@@ -94,6 +94,26 @@ describe("discover", () => {
   });
 });
 
+describe("discover: idents go into Datalog, so only keyword-shaped ones are used (security)", () => {
+  it("skips a property whose ident could break out of a query, with a notice", () => {
+    const r = discover(
+      [
+        row(":user.property/ok-1+x", "Fine", "checkbox", "a0", "habit"),
+        row(':user.property/x] [(foo)] "', "Odd", "checkbox", "a1", "habit"),
+      ],
+      TAGS,
+    );
+    expect(r.columns.map((c) => c.title)).toEqual(["Fine"]);
+    expect(r.notices.join(" ")).toContain("Odd");
+  });
+
+  it("applies the same check to the sleep and title properties", () => {
+    const r = discover([row(":user.property/s ]", "Sleep", "number", "", "sleep"), row(":user.property/t ]", "title", "default", "", "x")], TAGS);
+    expect(r.sleep).toBeNull();
+    expect(r.title).toBeNull();
+  });
+});
+
 describe("loadDiscovery", () => {
   const prev = { columns: [{ ident: ":user.property/a", title: "A", bad: false }], sleep: null, title: null, notices: [] };
 

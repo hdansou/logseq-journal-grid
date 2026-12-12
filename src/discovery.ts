@@ -51,6 +51,12 @@ interface Prop {
 const byOrder = (a: Prop, b: Prop): number =>
   byCode(a.order || "￿", b.order || "￿") || a.title.localeCompare(b.title);
 
+/**
+ * Idents are spliced into the month's Datalog (model.ts monthQueries), so only keyword-shaped ones are used. Logseq
+ * generates these, but a value from the graph is still checked rather than trusted.
+ */
+const SAFE_IDENT = /^:[A-Za-z0-9_.*+!?$%&=<>\/-]+$/;
+
 export function discover(rows: PropRow[], tags: Tags): Discovery {
   const props = new Map<string, Prop>();
   for (const [ident, title, type, order, tag] of rows) {
@@ -64,6 +70,11 @@ export function discover(rows: PropRow[], tags: Tags): Discovery {
   const sleeps: Prop[] = [];
   let title: Prop | null = null;
   for (const p of props.values()) {
+    const wanted = has(p, tags.habit) || has(p, tags.badHabit) || has(p, tags.sleep) || p.title.toLowerCase() === tags.titleProp.toLowerCase();
+    if (!SAFE_IDENT.test(p.ident)) {
+      if (wanted) notices.push(`${p.title} can’t be used: its internal name has unexpected characters.`);
+      continue;
+    }
     if (!title && p.title.toLowerCase() === tags.titleProp.toLowerCase() && TEXT_TYPES.has(p.type)) title = p;
     if (has(p, tags.habit) || has(p, tags.badHabit)) {
       if (p.type === "checkbox") habits.push(p);
