@@ -5,6 +5,7 @@ import { reduceKey, type Cursor, type Effect } from "./keys";
 import { loadMonth, type MonthModel } from "./model";
 import { monthOf, nextMonth, prevMonth, todayDay, type Month } from "./month";
 import { isDocked, place, release, toggleDocked } from "./host";
+import { liveReloader } from "./live";
 import { SETTINGS, tagsFrom } from "./settings";
 import { renderGrid } from "./views/grid";
 import { renderShell } from "./views/shell";
@@ -40,6 +41,10 @@ async function reload(): Promise<void> {
   render();
 }
 
+/** Cell writes in flight: a live reload waits for them so it can't read the old value back over the optimistic one. */
+let writing = 0;
+const live = liveReloader(reload, { delay: 500, busy: () => writing > 0, active: () => logseq.isMainUIVisible });
+
 function render(): void {
   if (!state.model) return;
   const scroller = app().querySelector<HTMLElement>(".scroller");
@@ -70,6 +75,7 @@ async function cycle(row: number, col: number): Promise<void> {
   const c = m?.columns[col];
   if (!m || !r || !c) return;
   state.cursor = { row, col };
+  writing++;
   const res = await cycleCell(
     {
       get: () => state.model!,
@@ -81,7 +87,7 @@ async function cycle(row: number, col: number): Promise<void> {
     },
     r.day,
     c.ident,
-  );
+  ).finally(() => writing--);
   say(res.notice);
   focusCursor();
 }
@@ -151,6 +157,7 @@ async function applyTheme(): Promise<void> {
 async function open(): Promise<void> {
   place();
   logseq.showMainUI({ autoFocus: true });
+  live.stop(); // this reload covers anything that changed while hidden
   await reload();
   const t = todayRow();
   if (t !== null) state.cursor = { ...state.cursor, row: t };
@@ -170,7 +177,9 @@ async function main(): Promise<void> {
   document.addEventListener("keydown", onKey);
   window.addEventListener("resize", () => render());
   app().addEventListener("click", onClick);
-  logseq.onSettingsChanged(() => void reload());
+  logseq.onSettingsChanged(() => live.poke());
+  // Every transaction, including tagging a property, which adds a column without any settings change.
+  logseq.DB.onChanged(() => live.poke());
   logseq.provideModel({ openJournalGrid: open });
   logseq.App.registerUIItem("toolbar", {
     key: "journal-grid-btn",

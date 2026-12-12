@@ -53,7 +53,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: dock.test.ts copied and green; live: docks beside OutlineCanvas without overlap
       Est: ~45 min
 
-- [ ] **9. Live updates** — `src/index.ts`
+- [x] **9. Live updates** — `src/index.ts`
       DB.onChanged → 500 ms debounce → rediscover + reload month; ignore echoes of our own writes
       Test: unit test of debounce/coalescing; live: tagging a new property adds a column without reload
       Est: ~20 min
@@ -84,3 +84,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Decision 2026-12-11: default sleep tag is `sleep-hours`, not `sleep` (a `sleep` tag is easily confused with a property called Sleep). Settings, spec, seed and README updated; re-seeded and confirmed discovery finds Sleep through `#sleep-hours` alone.
 - [x] Task 7: Done — setup card (quotes the configured tag names), banners for "no journal pages yet", "hasn’t started yet" and a missing sleep property; shell tests for the refresh error. Previewed live (MONTH / HABIT_TAG / BAD_HABIT_TAG env on preview-grid.sh), which caught a second layout bug: zero habit columns gave `repeat(0, 44px)`, an invalid template, and the rows collapsed. Fixed + regression test. 72 tests.
 - [x] Task 8: Done in code — src/dock.ts + dock.test.ts copied verbatim from OutlineCanvas (contract stays equal); src/host.ts ports mirror mode (fixed 40vw, no resize handle: YAGNI for v1), with tested containerStyle/hostCss; header toggle ⤢/⤡; Open day keeps the docked strip open. A preview at 576px (40vw of 1440) showed the strip was cramped, so the grid got a compact size (<760px): 48/34/112px columns, every-other-hour labels, short sleep label. **Host glue (reserve strip, sit beside OutlineCanvas) is checked live in task 11.** 87 tests.
+- [x] Task 9: Done in code — src/live.ts (debounce 500 ms, waits for in-flight writes instead of naive echo-ignoring, skips while hidden, never overlaps; 5 fake-timer tests). DB.onChanged and settings changes poke it. **"Tagging a property adds a column without reload" is checked live in task 11.** 92 tests.
