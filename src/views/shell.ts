@@ -7,7 +7,10 @@ export interface ShellUi {
   notices: string[];
   error: string | null;
   docked: boolean;
+  view: View;
 }
+
+export type View = "grid" | "calendar";
 
 export function renderShell(ui: ShellUi, body: string): string {
   const prev = shortMonth(prevMonth(ui.month));
@@ -18,6 +21,10 @@ export function renderShell(ui: ShellUi, body: string): string {
         <button data-action="prev" aria-label="Previous month">‹ ${prev}</button>
         <button data-action="next" aria-label="Next month">${next} ›</button>
       </nav>
+      <div class="views" role="group" aria-label="View">
+        <button data-action="view" data-view="grid" aria-pressed="${ui.view === "grid"}">Grid</button>
+        <button data-action="view" data-view="calendar" aria-pressed="${ui.view === "calendar"}">Calendar</button>
+      </div>
       <div class="tools">
         <button data-action="today">Today</button>
         <button data-action="dock" aria-label="${ui.docked ? "Full screen" : "Dock to the right"}" title="${ui.docked ? "Full screen" : "Dock to the right"}">${ui.docked ? "⤢" : "⤡"}</button>
@@ -27,6 +34,6 @@ export function renderShell(ui: ShellUi, body: string): string {
     <h1>${esc(monthTitle(ui.month))}</h1>
     <div class="scroller">${body}</div>
     <footer class="notices" role="status">${lines.map((l) => `<span>${esc(l)}</span>`).join("")}
-      <span class="keys">j k day · h l habit · space log · t today · [ ] month · enter open · esc close</span>
+      <span class="keys">j k day · h l habit · space log · t today · [ ] month · v view · enter open · esc close</span>
     </footer>`;
 }

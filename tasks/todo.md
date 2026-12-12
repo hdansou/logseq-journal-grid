@@ -58,7 +58,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: unit test of debounce/coalescing; live: tagging a new property adds a column without reload
       Est: ~20 min
 
-- [ ] **10. Calendar view (Variant C)** — `src/views/calendar.ts`
+- [x] **10. Calendar view (Variant C)** — `src/views/calendar.ts`
       Same model; Mon-first grid, tiles with title, cells, sleep bar; lens picker; streaks (in `src/model.ts`, tested); selected-day panel with Open day; view choice remembered in plugin settings
       Test: streak tests; render tests for lens colouring; live pass against prototype C
       Est: ~50 min
@@ -85,3 +85,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Task 7: Done — setup card (quotes the configured tag names), banners for "no journal pages yet", "hasn’t started yet" and a missing sleep property; shell tests for the refresh error. Previewed live (MONTH / HABIT_TAG / BAD_HABIT_TAG env on preview-grid.sh), which caught a second layout bug: zero habit columns gave `repeat(0, 44px)`, an invalid template, and the rows collapsed. Fixed + regression test. 72 tests.
 - [x] Task 8: Done in code — src/dock.ts + dock.test.ts copied verbatim from OutlineCanvas (contract stays equal); src/host.ts ports mirror mode (fixed 40vw, no resize handle: YAGNI for v1), with tested containerStyle/hostCss; header toggle ⤢/⤡; Open day keeps the docked strip open. A preview at 576px (40vw of 1440) showed the strip was cramped, so the grid got a compact size (<760px): 48/34/112px columns, every-other-hour labels, short sleep label. **Host glue (reserve strip, sit beside OutlineCanvas) is checked live in task 11.** 87 tests.
 - [x] Task 9: Done in code — src/live.ts (debounce 500 ms, waits for in-flight writes instead of naive echo-ignoring, skips while hidden, never overlaps; 5 fake-timer tests). DB.onChanged and settings changes poke it. **"Tagging a property adds a column without reload" is checked live in task 11.** 92 tests.
+- [x] Task 10: Done — src/views/calendar.ts (Monday-first tiles with title, marks, sleep bar; lens picker with counts and streaks; selected-day panel with Open day), `streak` in model.ts (skips days without a journal, today counts only once yes), Grid/Calendar toggle in the header plus `v`, view remembered in settings. Previewed on the example December (wide light, docked dark): the live look caught a class clash where the sleep bar reused `.bar`, the header class, and blew the header up. Renamed + regression test. 106 tests. Note: in the calendar, j/k still move one day and h/l one habit, the same as the grid.

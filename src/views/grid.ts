@@ -145,7 +145,7 @@ export function gridColumns(n: number, size: Size = SIZES.wide): string {
 }
 
 /** First run: nothing is tagged yet, so explain the one-time setup with the user's own tag names. */
-function setupCard(t: Tags): string {
+export function setupCard(t: Tags): string {
   return `<div class="setup">
     <h2>Set up your habits</h2>
     <ol>

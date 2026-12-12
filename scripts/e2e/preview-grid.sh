@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Render the grid from the LIVE graph without the plugin installed: run the plugin's own queries in the playwright-cli
 # browser, build the model and view in node, and screenshot the result. Usage: preview-grid.sh [cursorRow] [light|dark]
-# Env: MONTH=2027-01 to show another month, HABIT_TAG=x BAD_HABIT_TAG=y to preview other tag names (both unmatched = the setup card).
+# Env: VIEW=calendar (LENS=<habit title>), COMPACT=1, DOCKED=0, MONTH=2027-01 to show another month, HABIT_TAG=x BAD_HABIT_TAG=y to preview other tag names (both unmatched = the setup card).
 set -euo pipefail
 cd "$(dirname "$0")"
 source lib.sh

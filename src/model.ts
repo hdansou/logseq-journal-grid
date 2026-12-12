@@ -157,3 +157,20 @@ export async function loadMonth(
     };
   }
 }
+
+/**
+ * Consecutive "yes" days counting back from today. Days without a journal page are skipped rather than breaking the
+ * run (nothing was logged either way); today only counts once it is yes, since the day isn't over.
+ */
+export function streak(m: MonthModel, ident: string, today: JournalDay): number {
+  let n = 0;
+  for (let i = m.rows.length - 1; i >= 0; i--) {
+    const r = m.rows[i];
+    if (r.day > today || !r.pageUuid) continue;
+    const yes = r.cells[ident] === true;
+    if (r.day === today && !yes) continue;
+    if (!yes) break;
+    n++;
+  }
+  return n;
+}

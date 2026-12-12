@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Discovery } from "./discovery";
-import { buildMonth, cleanText, loadMonth, monthQueries, type MonthData } from "./model";
+import { buildMonth, cleanText, loadMonth, monthQueries, streak, type MonthData } from "./model";
 
 const DEC = { year: 2026, month: 12 };
 const TODAY = 20261211;
@@ -160,5 +160,34 @@ describe("loadMonth", () => {
     const prev = buildMonth(DEC, TODAY, DISC, EMPTY);
     const r = await loadMonth(async () => { throw new Error("db"); }, DEC, TODAY, DISC, prev);
     expect(r).toEqual({ ok: false, value: prev, error: "db" });
+  });
+});
+
+describe("streak", () => {
+  const withChecks = (checks: [number, string, boolean][], pages: number[]) =>
+    buildMonth(DEC, TODAY, DISC, { ...EMPTY, pages: pages.map((d) => [d, `u${d}`] as [number, string]), checks });
+
+  it("counts consecutive yes days back from today", () => {
+    const m = withChecks([[20261209, JOG, true], [20261210, JOG, true], [20261211, JOG, true], [20261208, JOG, false]], [20261208, 20261209, 20261210, 20261211]);
+    expect(streak(m, JOG, TODAY)).toBe(3);
+  });
+
+  it("does not break on a day without a journal page", () => {
+    const m = withChecks([[20261208, JOG, true], [20261210, JOG, true]], [20261208, 20261210]);
+    expect(streak(m, JOG, TODAY)).toBe(2);
+  });
+
+  it("does not let an unlogged today break a streak", () => {
+    const m = withChecks([[20261210, JOG, true]], [20261210, 20261211]);
+    expect(streak(m, JOG, TODAY)).toBe(1);
+  });
+
+  it("breaks on a logged past day that is not yes (unset counts as not done)", () => {
+    const m = withChecks([[20261209, JOG, true]], [20261209, 20261210, 20261211]);
+    expect(streak(m, JOG, TODAY)).toBe(0);
+  });
+
+  it("is 0 for a month without today in it", () => {
+    expect(streak(buildMonth({ year: 2026, month: 11 }, TODAY, DISC, EMPTY), JOG, TODAY)).toBe(0);
   });
 });
