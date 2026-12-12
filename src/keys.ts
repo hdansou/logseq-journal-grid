@@ -35,3 +35,8 @@ export function reduceKey(key: string, at: Cursor, d: Dims): { cursor: Cursor; e
   if (key in EFFECTS) return { cursor: fit(at), effect: EFFECTS[key] };
   return null;
 }
+
+/** The open/close shortcut (mod+shift+j). Logseq's binding doesn't fire while the plugin frame has focus. */
+export function isToggleChord(e: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">): boolean {
+  return (e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "j";
+}

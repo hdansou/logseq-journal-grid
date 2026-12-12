@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reduceKey, type Dims } from "./keys";
+import { isToggleChord, reduceKey, type Dims } from "./keys";
 
 const D: Dims = { rows: 31, cols: 5, todayRow: 10 };
 const at = (row: number, col: number) => ({ row, col });
@@ -37,5 +37,19 @@ describe("reduceKey", () => {
 
   it("ignores other keys so typing elsewhere is not swallowed", () => {
     expect(reduceKey("x", at(0, 0), D)).toBeNull();
+  });
+});
+
+describe("isToggleChord", () => {
+  // Logseq's own shortcut never fires while the plugin frame has focus, so the frame handles the chord itself.
+  it("matches mod+shift+j with either cmd or ctrl, in either letter case", () => {
+    expect(isToggleChord({ key: "J", metaKey: true, ctrlKey: false, shiftKey: true, altKey: false })).toBe(true);
+    expect(isToggleChord({ key: "j", metaKey: false, ctrlKey: true, shiftKey: true, altKey: false })).toBe(true);
+  });
+
+  it("ignores the same key without the full chord", () => {
+    expect(isToggleChord({ key: "j", metaKey: false, ctrlKey: false, shiftKey: false, altKey: false })).toBe(false);
+    expect(isToggleChord({ key: "J", metaKey: true, ctrlKey: false, shiftKey: false, altKey: false })).toBe(false);
+    expect(isToggleChord({ key: "J", metaKey: true, ctrlKey: false, shiftKey: true, altKey: true })).toBe(false);
   });
 });

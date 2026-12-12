@@ -1,7 +1,7 @@
 import "@logseq/libs";
 import "./styles.css";
 import { DISCOVERY_QUERY, loadDiscovery, type Discovery, type PropRow } from "./discovery";
-import { reduceKey, type Cursor, type Effect } from "./keys";
+import { isToggleChord, reduceKey, type Cursor, type Effect } from "./keys";
 import { loadMonth, type MonthModel } from "./model";
 import { monthOf, nextMonth, prevMonth, todayDay, type Month } from "./month";
 import { isDocked, place, release, toggleDocked } from "./host";
@@ -149,6 +149,10 @@ async function effect(e: Effect): Promise<void> {
 }
 
 function onKey(e: KeyboardEvent): void {
+  if (isToggleChord(e)) {
+    e.preventDefault();
+    return close();
+  }
   if (!state.model || e.metaKey || e.ctrlKey || e.altKey) return;
   const r = reduceKey(e.key, state.cursor, { rows: state.model.rows.length, cols: state.model.columns.length, todayRow: todayRow() });
   if (!r) return;
@@ -194,6 +198,9 @@ async function open(): Promise<void> {
   focusCursor();
 }
 
+/** Toolbar button and command palette: one shortcut opens and closes. */
+const toggle = (): Promise<void> | void => (logseq.isMainUIVisible ? close() : open());
+
 function close(): void {
   release();
   logseq.hideMainUI({ restoreEditingCursor: true });
@@ -217,14 +224,14 @@ async function main(): Promise<void> {
   logseq.onSettingsChanged(() => live.poke());
   // Every transaction, including tagging a property, which adds a column without any settings change.
   logseq.DB.onChanged(() => live.poke());
-  logseq.provideModel({ openJournalGrid: open });
+  logseq.provideModel({ toggleJournalGrid: toggle });
   logseq.App.registerUIItem("toolbar", {
     key: "journal-grid-btn",
-    template: `<a class="button journal-grid-btn" data-on-click="openJournalGrid" title="Journal Grid"><span style="font-size:16px">▦</span></a>`,
+    template: `<a class="button journal-grid-btn" data-on-click="toggleJournalGrid" title="Journal Grid"><span style="font-size:16px">▦</span></a>`,
   });
   logseq.App.registerCommandPalette(
     { key: "journal-grid-open", label: "Journal Grid: Open", keybinding: { mode: "global", binding: "mod+shift+j" } },
-    async () => (logseq.isMainUIVisible ? close() : open()),
+    async () => toggle(),
   );
 }
 
