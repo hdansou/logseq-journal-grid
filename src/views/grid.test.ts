@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import type { Discovery } from "../discovery";
+import { buildMonth, type MonthModel } from "../model";
+import { esc, monthTitle } from "./common";
+import { OPEN_H, ROW_H, renderGrid, sleepGeometry, type GridUi } from "./grid";
+
+const JOG = ":user.property/jog";
+const SMK = ":user.property/smk";
+const DISC: Discovery = {
+  columns: [
+    { ident: JOG, title: "Jogging", bad: false },
+    { ident: SMK, title: "Smoking", bad: true },
+  ],
+  sleep: ":user.property/sleep",
+  title: null,
+  notices: [],
+};
+const model = (): MonthModel =>
+  buildMonth({ year: 2026, month: 12 }, 20261211, DISC, {
+    pages: [
+      [20261201, "u1"],
+      [20261203, "u3"],
+      [20261211, "u11"],
+    ],
+    checks: [
+      [20261201, JOG, true],
+      [20261201, SMK, true],
+      [20261203, JOG, false],
+    ],
+    sleep: [
+      [20261201, 7],
+      [20261203, 8],
+      [20261211, 6],
+    ],
+    titles: [],
+    blocks: [[20261201, "a0", "A soft <beginning>\nCoffee by the window"]],
+    refs: [],
+  });
+const ui = (row: number, col = 0): GridUi => ({ cursor: { row, col }, notices: [], today: 20261211 });
+/** The markup of row i: from its own div to the next row's. */
+const rowHtml = (html: string, i: number) => html.split(`style="height:${ROW_H}px" data-row="${i}">`).slice(1).join("").split('<div class="row')[0];
+
+describe("common", () => {
+  it("escapes markup and quotes", () => expect(esc(`<a href="x">'&'</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;"));
+  it("titles the month like the prototype", () => expect(monthTitle({ year: 2026, month: 12 })).toBe("December ’26"));
+});
+
+describe("renderGrid", () => {
+  it("opens the cursor row with its preview and an Open day button", () => {
+    const html = renderGrid(model(), ui(0));
+    expect(html).toContain(`style="height:${OPEN_H}px" data-row="0"`);
+    expect(html).toContain("A soft &lt;beginning&gt;");
+    expect(html).toContain("Coffee by the window");
+    expect(html).toContain('data-action="open" data-day="20261201"');
+  });
+
+  it("does not open a row without a journal", () => {
+    const html = renderGrid(model(), ui(1));
+    expect(html).not.toContain("open-day");
+    expect(rowHtml(html, 1)).toContain("No journal");
+  });
+
+  it("colours cells by state and polarity, and marks the cursor", () => {
+    const html = renderGrid(model(), ui(0, 1));
+    expect(html).toMatch(/class="cell good" data-action="cell" data-day="20261201" data-col="0"/);
+    expect(html).toMatch(/class="cell bad cursor" data-action="cell" data-day="20261201" data-col="1"/);
+    expect(html).toMatch(/class="cell no" data-action="cell" data-day="20261203" data-col="0"/);
+    expect(html).toContain('aria-label="Smoking, Dec 1: yes"');
+  });
+
+  it("renders no cells on a missing day and disables them on future days", () => {
+    const html = renderGrid(model(), ui(0));
+    expect(rowHtml(html, 1)).not.toContain('class="cell');
+    const future = rowHtml(html, 14);
+    expect(future).not.toContain(`class="cell`); // no journal page yet on Dec 15 either
+    const withPage = renderGrid({ ...model(), rows: model().rows.map((r, i) => (i === 14 ? { ...r, pageUuid: "u15" } : r)) }, ui(0));
+    expect(rowHtml(withPage, 14).match(/disabled/g)).toHaveLength(2);
+  });
+
+  it("shows totals: yes over logged for good habits, days for bad", () => {
+    const html = renderGrid(model(), ui(0));
+    expect(html).toContain('<span class="total">1/3</span>');
+    expect(html).toContain('<span class="total bad">1 days</span>');
+    expect(html).toContain("avg 7.0h");
+  });
+
+  it("shows the sleep tip only on an open row with sleep", () => {
+    expect(renderGrid(model(), ui(0))).toContain("<b>7h</b> of sleep");
+    expect(renderGrid(model(), ui(1))).not.toContain("sleep-tip");
+  });
+});
+
+describe("sleepGeometry", () => {
+  it("breaks the line at days without sleep", () => {
+    const m = model();
+    const g = sleepGeometry(m.rows, null, 0);
+    // Values on days 1, 3 and 11: no two are adjacent, so there are dots but no segments.
+    expect(g.segments).toEqual([]);
+    expect(g.dots).toHaveLength(3);
+  });
+
+  it("joins adjacent days and accounts for the open row's height", () => {
+    const m = model();
+    m.rows[1] = { ...m.rows[1], sleep: 9 };
+    const g = sleepGeometry(m.rows, 0, 0);
+    expect(g.segments).toHaveLength(1);
+    expect(g.dots[0].y).toBe(OPEN_H / 2);
+    expect(g.dots[1].y).toBe(OPEN_H + ROW_H / 2);
+    expect(g.height).toBe(OPEN_H + 30 * ROW_H);
+  });
+
+  it("widens the axis for values outside 5–11h", () => {
+    const m = model();
+    m.rows[0] = { ...m.rows[0], sleep: 3.5 };
+    expect(sleepGeometry(m.rows, null, 0).ticks[0].label).toBe("3h");
+  });
+});

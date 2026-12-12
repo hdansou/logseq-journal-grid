@@ -1,32 +1,167 @@
 import "@logseq/libs";
+import "./styles.css";
+import { DISCOVERY_QUERY, loadDiscovery, type Discovery, type PropRow } from "./discovery";
+import { reduceKey, type Cursor, type Effect } from "./keys";
+import { loadMonth, type MonthModel } from "./model";
+import { monthOf, nextMonth, prevMonth, todayDay, type Month } from "./month";
+import { SETTINGS, tagsFrom } from "./settings";
+import { renderGrid } from "./views/grid";
+import { renderShell } from "./views/shell";
+import { cycleCell } from "./writes";
 
+interface State {
+  month: Month;
+  disc: Discovery | null;
+  model: MonthModel | null;
+  cursor: Cursor;
+  notices: string[];
+  error: string | null;
+}
+
+const state: State = { month: monthOf(todayDay()), disc: null, model: null, cursor: { row: 0, col: 0 }, notices: [], error: null };
 const app = () => document.getElementById("app") as HTMLElement;
+const query = <T>(q: string) => logseq.DB.datascriptQuery<T>(q).then((r) => r ?? ([] as unknown as T));
 
-function open(): void {
+const todayRow = (): number | null => {
+  const t = todayDay();
+  const m = monthOf(t);
+  return m.year === state.month.year && m.month === state.month.month ? (t % 100) - 1 : null;
+};
+
+async function reload(): Promise<void> {
+  const d = await loadDiscovery(() => query<PropRow[]>(DISCOVERY_QUERY), tagsFrom(logseq.settings), state.disc);
+  state.disc = d.value;
+  const m = await loadMonth((q) => query<unknown[][]>(q), state.month, todayDay(), d.value, state.model);
+  state.model = m.value;
+  state.error = !d.ok ? d.error : !m.ok ? m.error : null;
+  render();
+}
+
+function render(): void {
+  if (!state.model) return;
+  const scroller = app().querySelector<HTMLElement>(".scroller");
+  const top = scroller?.scrollTop ?? 0;
+  const ui = { cursor: state.cursor, notices: [...(state.disc?.notices ?? []), ...state.notices], today: todayDay() };
+  app().innerHTML = renderShell({ month: state.month, notices: ui.notices, error: state.error }, renderGrid(state.model, ui));
+  const next = app().querySelector<HTMLElement>(".scroller");
+  if (next) next.scrollTop = top;
+}
+
+/** After a keyboard move: keep focus on the cursor so space/enter act where the ring is, and keep it in view. */
+function focusCursor(): void {
+  const el =
+    app().querySelector<HTMLElement>(".cell.cursor") ??
+    app().querySelector<HTMLElement>(`.row[data-row="${state.cursor.row}"] button`);
+  el?.focus({ preventScroll: true });
+  app().querySelector(`.row[data-row="${state.cursor.row}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+function say(notice: string): void {
+  state.notices = [notice];
+  render();
+}
+
+async function cycle(row: number, col: number): Promise<void> {
+  const m = state.model;
+  const r = m?.rows[row];
+  const c = m?.columns[col];
+  if (!m || !r || !c) return;
+  state.cursor = { row, col };
+  const res = await cycleCell(
+    {
+      get: () => state.model!,
+      set: (next) => {
+        state.model = next;
+        render();
+      },
+      editor: logseq.Editor,
+    },
+    r.day,
+    c.ident,
+  );
+  say(res.notice);
+  focusCursor();
+}
+
+async function openDay(day: number): Promise<void> {
+  const uuid = state.model?.rows.find((r) => r.day === day)?.pageUuid;
+  if (!uuid) return;
+  const page = await logseq.Editor.getPage(uuid);
+  if (!page) return;
+  logseq.App.pushState("page", { name: String(page.name ?? page.originalName ?? "") });
+  close(); // full screen covers Logseq; the docked strip (task 8) will stay open instead
+}
+
+async function goMonth(m: Month): Promise<void> {
+  state.month = m;
+  state.notices = [];
+  await reload();
+  state.cursor = { ...state.cursor, row: todayRow() ?? 0 };
+  render();
+  focusCursor();
+}
+
+async function effect(e: Effect): Promise<void> {
+  if (e === "cycle") return cycle(state.cursor.row, state.cursor.col);
+  if (e === "open") return openDay(state.model?.rows[state.cursor.row]?.day ?? 0);
+  if (e === "close") return close();
+  if (e === "prev") return goMonth(prevMonth(state.month));
+  if (e === "next") return goMonth(nextMonth(state.month));
+  if (e === "today" && todayRow() === null) return goMonth(monthOf(todayDay()));
+}
+
+function onKey(e: KeyboardEvent): void {
+  if (!state.model || e.metaKey || e.ctrlKey || e.altKey) return;
+  const r = reduceKey(e.key, state.cursor, { rows: state.model.rows.length, cols: state.model.columns.length, todayRow: todayRow() });
+  if (!r) return;
+  e.preventDefault();
+  const moved = r.cursor.row !== state.cursor.row || r.cursor.col !== state.cursor.col;
+  state.cursor = r.cursor;
+  if (moved) {
+    render();
+    focusCursor();
+  }
+  void effect(r.effect);
+}
+
+function onClick(e: MouseEvent): void {
+  const el = (e.target as HTMLElement).closest<HTMLElement>("[data-action]");
+  if (!el) return;
+  const { action, row, col, day } = el.dataset;
+  if (action === "cell") void cycle(Number(row), Number(col));
+  else if (action === "select") {
+    state.cursor = { ...state.cursor, row: Number(row) };
+    render();
+    focusCursor();
+  } else if (action === "open") void openDay(Number(day));
+  else if (action === "prev" || action === "next" || action === "today" || action === "close") void effect(action);
+}
+
+async function applyTheme(): Promise<void> {
+  const cfg = await logseq.App.getUserConfigs();
+  document.documentElement.dataset.theme = cfg.preferredThemeMode === "dark" ? "dark" : "light";
+}
+
+async function open(): Promise<void> {
   logseq.showMainUI({ autoFocus: true });
+  await reload();
+  const t = todayRow();
+  if (t !== null) state.cursor = { ...state.cursor, row: t };
+  render();
+  focusCursor();
 }
 
 function close(): void {
   logseq.hideMainUI({ restoreEditingCursor: true });
 }
 
-function renderPlaceholder(): void {
-  app().innerHTML = `
-    <main style="position:fixed;inset:0;display:grid;place-items:center;background:#eef2f3;font:15px system-ui,sans-serif;color:#1d2a2e">
-      <div style="text-align:center">
-        <h1 style="font-weight:500;margin:0 0 8px">Journal Grid</h1>
-        <p style="margin:0 0 16px;color:#56676c">Scaffold is running. Press Esc or the button to close.</p>
-        <button id="jg-close" style="height:36px;padding:0 14px;border-radius:8px;border:1px solid #cfd9dc;background:#fff">Close</button>
-      </div>
-    </main>`;
-  document.getElementById("jg-close")?.addEventListener("click", close);
-}
-
 async function main(): Promise<void> {
-  renderPlaceholder();
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") close();
-  });
+  logseq.useSettingsSchema(SETTINGS);
+  await applyTheme();
+  logseq.App.onThemeModeChanged(({ mode }) => (document.documentElement.dataset.theme = mode));
+  document.addEventListener("keydown", onKey);
+  app().addEventListener("click", onClick);
+  logseq.onSettingsChanged(() => void reload());
   logseq.provideModel({ openJournalGrid: open });
   logseq.App.registerUIItem("toolbar", {
     key: "journal-grid-btn",
