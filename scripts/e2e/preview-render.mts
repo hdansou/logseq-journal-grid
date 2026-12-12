@@ -23,11 +23,11 @@ if (mode === "queries") {
   const data = JSON.parse(readFileSync(output, "utf8")) as MonthData;
   const model = buildMonth(month, todayDay(), disc, data);
   const row = Number(cursorRow ?? 6);
-  const ui = { cursor: { row, col: 0 }, notices: disc.notices, today: todayDay(), tags };
+  const ui = { cursor: { row, col: 0 }, notices: disc.notices, today: todayDay(), tags, compact: process.env.COMPACT === "1" };
   const css = readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8");
   const theme = process.env.THEME === "dark" ? ' data-theme="dark"' : "";
   const html = `<!doctype html><html${theme}><head><meta charset="utf-8"><style>${css}</style></head><body><div id="app">${renderShell(
-    { month, notices: ui.notices, error: null },
+    { month, notices: ui.notices, error: null, docked: process.env.DOCKED !== "0" },
     renderGrid(model, ui),
   )}</div></body></html>`;
   writeFileSync(process.env.OUT ?? "preview.html", html);

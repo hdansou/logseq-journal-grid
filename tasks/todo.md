@@ -48,7 +48,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: render tests for each state
       Est: ~20 min
 
-- [ ] **8. Hosting: dock + full screen** — `src/dock.ts` (verbatim copy from OutlineCanvas), `src/host.ts`, `src/index.ts`
+- [x] **8. Hosting: dock + full screen** — `src/dock.ts` (verbatim copy from OutlineCanvas), `src/host.ts`, `src/index.ts`
       Dock strip with shared order + reserve-space CSS via provideStyle, full-screen toggle, toolbar button, command, `mod+shift+j`, Esc closes, Open day → App.pushState
       Test: dock.test.ts copied and green; live: docks beside OutlineCanvas without overlap
       Est: ~45 min
@@ -83,3 +83,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Task 6 (visual): Seeded a realistic December into the Demo graph through the UI + API (scripts/e2e/make-property.sh, seed-month.sh) and rendered the grid from the plugin's own queries on that live data (preview-grid.sh). The live look caught a layout bug the suite missed: rows had no column template, so cells stacked in the first column. Fixed with one `--cols` variable plus a regression test. The sleep label also overlapped its dot; fixed. Light and dark checked. **Still pending: clicks and keys inside the real plugin iframe (needs the install), folded into task 11.**
 - [x] Decision 2026-12-11: default sleep tag is `sleep-hours`, not `sleep` (a `sleep` tag is easily confused with a property called Sleep). Settings, spec, seed and README updated; re-seeded and confirmed discovery finds Sleep through `#sleep-hours` alone.
 - [x] Task 7: Done — setup card (quotes the configured tag names), banners for "no journal pages yet", "hasn’t started yet" and a missing sleep property; shell tests for the refresh error. Previewed live (MONTH / HABIT_TAG / BAD_HABIT_TAG env on preview-grid.sh), which caught a second layout bug: zero habit columns gave `repeat(0, 44px)`, an invalid template, and the rows collapsed. Fixed + regression test. 72 tests.
+- [x] Task 8: Done in code — src/dock.ts + dock.test.ts copied verbatim from OutlineCanvas (contract stays equal); src/host.ts ports mirror mode (fixed 40vw, no resize handle: YAGNI for v1), with tested containerStyle/hostCss; header toggle ⤢/⤡; Open day keeps the docked strip open. A preview at 576px (40vw of 1440) showed the strip was cramped, so the grid got a compact size (<760px): 48/34/112px columns, every-other-hour labels, short sleep label. **Host glue (reserve strip, sit beside OutlineCanvas) is checked live in task 11.** 87 tests.

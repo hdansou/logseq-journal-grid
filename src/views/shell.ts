@@ -6,6 +6,7 @@ export interface ShellUi {
   month: Month;
   notices: string[];
   error: string | null;
+  docked: boolean;
 }
 
 export function renderShell(ui: ShellUi, body: string): string {
@@ -19,6 +20,7 @@ export function renderShell(ui: ShellUi, body: string): string {
       </nav>
       <div class="tools">
         <button data-action="today">Today</button>
+        <button data-action="dock" aria-label="${ui.docked ? "Full screen" : "Dock to the right"}" title="${ui.docked ? "Full screen" : "Dock to the right"}">${ui.docked ? "⤢" : "⤡"}</button>
         <button data-action="close" aria-label="Close Journal Grid">✕</button>
       </div>
     </header>

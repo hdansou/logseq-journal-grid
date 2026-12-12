@@ -144,6 +144,16 @@ describe("layout", () => {
   });
 
   // Regression: with no habits, repeat(0, 44px) voided the template and the rows collapsed (seen in the live preview).
+  it("narrows every fixed column in compact mode (docked strip)", () => {
+    const html = renderGrid(model(), { ...ui(0), compact: true });
+    expect(html).toContain('<section class="grid compact" style="--cols: 48px minmax(0, 1fr) repeat(2, 34px) 112px"');
+    expect(html).toContain('<svg class="sleep" width="112"');
+    // every other hour labelled, and a short sleep label that fits the narrow column
+    expect(html).toContain(">5h</span>");
+    expect(html).not.toContain(">6h</span>");
+    expect(html).toContain("<b>7h</b></div>");
+  });
+
   it("emits a valid template with zero habit columns", () => {
     expect(gridColumns(0)).toBe("--cols: 64px minmax(0, 1fr) 168px");
   });

@@ -75,7 +75,7 @@ h1 { font: 500 40px/1.05 var(--serif); margin: 14px 0 0; }
 .body { padding: 18px 20px 0 0; min-width: 0; }
 .body .title { font-weight: 600; }
 .preview { margin: 4px 0 0; max-height: 63px; overflow: hidden; color: var(--muted); }
-.open-day { margin-top: 10px; height: 34px; padding: 0 12px; border: 1px solid var(--tile-line); border-radius: 9px; background: var(--tile); }
+.open-day { white-space: nowrap; margin-top: 10px; height: 34px; padding: 0 12px; border: 1px solid var(--tile-line); border-radius: 9px; background: var(--tile); }
 .row.open .cell { margin-top: 18px; }
 
 .cell { width: 28px; height: 28px; margin-left: 8px; padding: 0; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--tile-line); background: var(--tile); }
@@ -109,3 +109,10 @@ h1 { font: 500 40px/1.05 var(--serif); margin: 14px 0 0; }
 .setup p { margin: 8px 0 0; color: var(--muted); }
 .setup code { padding: 1px 5px; border-radius: 5px; background: var(--tile); border: 1px solid var(--tile-line); }
 .banner { margin: 8px 0; color: var(--muted); }
+
+.grid.compact .cell { margin-left: 3px; }
+.grid.compact .habit-head span { left: 14px; }
+.grid.compact .date { padding-left: 8px; }
+.grid.compact .date .num { font-size: 32px; }
+.grid.compact .body { padding-right: 10px; }
+.grid.compact .short { padding-left: 6px; }

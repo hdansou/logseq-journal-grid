@@ -4,6 +4,7 @@ import { DISCOVERY_QUERY, loadDiscovery, type Discovery, type PropRow } from "./
 import { reduceKey, type Cursor, type Effect } from "./keys";
 import { loadMonth, type MonthModel } from "./model";
 import { monthOf, nextMonth, prevMonth, todayDay, type Month } from "./month";
+import { isDocked, place, release, toggleDocked } from "./host";
 import { SETTINGS, tagsFrom } from "./settings";
 import { renderGrid } from "./views/grid";
 import { renderShell } from "./views/shell";
@@ -20,6 +21,8 @@ interface State {
 
 const state: State = { month: monthOf(todayDay()), disc: null, model: null, cursor: { row: 0, col: 0 }, notices: [], error: null };
 const app = () => document.getElementById("app") as HTMLElement;
+/** The docked strip (40vw) is narrow on most screens; below this the grid uses its compact columns. */
+const COMPACT_BELOW_PX = 760;
 const query = <T>(q: string) => logseq.DB.datascriptQuery<T>(q).then((r) => r ?? ([] as unknown as T));
 
 const todayRow = (): number | null => {
@@ -41,8 +44,8 @@ function render(): void {
   if (!state.model) return;
   const scroller = app().querySelector<HTMLElement>(".scroller");
   const top = scroller?.scrollTop ?? 0;
-  const ui = { cursor: state.cursor, notices: [...(state.disc?.notices ?? []), ...state.notices], today: todayDay(), tags: tagsFrom(logseq.settings) };
-  app().innerHTML = renderShell({ month: state.month, notices: ui.notices, error: state.error }, renderGrid(state.model, ui));
+  const ui = { cursor: state.cursor, notices: [...(state.disc?.notices ?? []), ...state.notices], today: todayDay(), tags: tagsFrom(logseq.settings), compact: window.innerWidth < COMPACT_BELOW_PX };
+  app().innerHTML = renderShell({ month: state.month, notices: ui.notices, error: state.error, docked: isDocked() }, renderGrid(state.model, ui));
   const next = app().querySelector<HTMLElement>(".scroller");
   if (next) next.scrollTop = top;
 }
@@ -89,7 +92,7 @@ async function openDay(day: number): Promise<void> {
   const page = await logseq.Editor.getPage(uuid);
   if (!page) return;
   logseq.App.pushState("page", { name: String(page.name ?? page.originalName ?? "") });
-  close(); // full screen covers Logseq; the docked strip (task 8) will stay open instead
+  if (!isDocked()) close(); // full screen covers the page it just opened; the docked strip stays beside it
 }
 
 async function goMonth(m: Month): Promise<void> {
@@ -134,7 +137,10 @@ function onClick(e: MouseEvent): void {
     render();
     focusCursor();
   } else if (action === "open") void openDay(Number(day));
-  else if (action === "prev" || action === "next" || action === "today" || action === "close") void effect(action);
+  else if (action === "dock") {
+    toggleDocked();
+    render();
+  } else if (action === "prev" || action === "next" || action === "today" || action === "close") void effect(action);
 }
 
 async function applyTheme(): Promise<void> {
@@ -143,6 +149,7 @@ async function applyTheme(): Promise<void> {
 }
 
 async function open(): Promise<void> {
+  place();
   logseq.showMainUI({ autoFocus: true });
   await reload();
   const t = todayRow();
@@ -152,6 +159,7 @@ async function open(): Promise<void> {
 }
 
 function close(): void {
+  release();
   logseq.hideMainUI({ restoreEditingCursor: true });
 }
 
@@ -160,12 +168,13 @@ async function main(): Promise<void> {
   await applyTheme();
   logseq.App.onThemeModeChanged(({ mode }) => (document.documentElement.dataset.theme = mode));
   document.addEventListener("keydown", onKey);
+  window.addEventListener("resize", () => render());
   app().addEventListener("click", onClick);
   logseq.onSettingsChanged(() => void reload());
   logseq.provideModel({ openJournalGrid: open });
   logseq.App.registerUIItem("toolbar", {
     key: "journal-grid-btn",
-    template: `<a class="button" data-on-click="openJournalGrid" title="Journal Grid"><span style="font-size:16px">▦</span></a>`,
+    template: `<a class="button journal-grid-btn" data-on-click="openJournalGrid" title="Journal Grid"><span style="font-size:16px">▦</span></a>`,
   });
   logseq.App.registerCommandPalette(
     { key: "journal-grid-open", label: "Journal Grid: Open", keybinding: { mode: "global", binding: "mod+shift+j" } },
