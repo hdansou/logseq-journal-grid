@@ -18,7 +18,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: every item recorded as works/doesn't with the exact call. If `false` doesn't round-trip → stop and revise spec decision 1
       Est: ~45 min
 
-- [ ] **2. Month math (RED→GREEN)** — `src/month.ts` + test
+- [x] **2. Month math (RED→GREEN)** — `src/month.ts` + test
       journalDay(y,m,d), daysIn, weekday, today, prev/next month, range bounds
       Test: Dec 2026 starts Tue, has 31 days; Feb 2028 has 29; Jan ← Dec rolls the year; today uses local date
       Est: ~20 min
@@ -75,3 +75,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 <!-- Updated during implementation -->
 - [x] Task 0: Done — scaffold green (typecheck/test/build). Dropped `"type": "module"`: it breaks vite-plugin-logseq's CJS default export. `passWithNoTests` until task 2 adds tests.
 - [x] Task 1: Done — docs/api-notes.md. `false` round-trips; spec decision 1 stands. New requirement for task 4: block titles store refs as `[[uuid]]` / `#[[uuid]]`, so resolve them via `:block/refs`. User-property value writes are confirmed in task 11.
+- [x] Task 2: Done — src/month.ts, 7 tests green.
