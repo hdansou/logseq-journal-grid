@@ -43,7 +43,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: render tests for open/closed/missing/future rows and sleep path gaps; matches prototype B side by side in a live pass
       Est: ~60 min
 
-- [ ] **7. Empty and setup states** — in `src/views/grid.ts`
+- [x] **7. Empty and setup states** — in `src/views/grid.ts`
       No `#habit` properties → setup card explaining "create a checkbox property, tag it #habit"; no journals this month; query error keeps last data
       Test: render tests for each state
       Est: ~20 min
@@ -82,3 +82,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [ ] Task 6: Code done, live check pending — src/views/{grid,shell,common}.ts, styles.css (light + dark), settings.ts, index.ts wiring (full screen until task 8). 59 tests. TDD slip: grid.ts was written before grid.test.ts; the tests then caught a vacuous assertion and a bad helper. Blocked on the live pass: the playwright profile has no plugin, and this Logseq web build's Plugins page has no "Load plugin from web url" menu even in developer mode (no "more" dropdown rendered; frontend.handler.plugin isn't on window).
 - [x] Task 6 (visual): Seeded a realistic December into the Demo graph through the UI + API (scripts/e2e/make-property.sh, seed-month.sh) and rendered the grid from the plugin's own queries on that live data (preview-grid.sh). The live look caught a layout bug the suite missed: rows had no column template, so cells stacked in the first column. Fixed with one `--cols` variable plus a regression test. The sleep label also overlapped its dot; fixed. Light and dark checked. **Still pending: clicks and keys inside the real plugin iframe (needs the install), folded into task 11.**
 - [x] Decision 2026-12-11: default sleep tag is `sleep-hours`, not `sleep` (a `sleep` tag is easily confused with a property called Sleep). Settings, spec, seed and README updated; re-seeded and confirmed discovery finds Sleep through `#sleep-hours` alone.
+- [x] Task 7: Done — setup card (quotes the configured tag names), banners for "no journal pages yet", "hasn’t started yet" and a missing sleep property; shell tests for the refresh error. Previewed live (MONTH / HABIT_TAG / BAD_HABIT_TAG env on preview-grid.sh), which caught a second layout bug: zero habit columns gave `repeat(0, 44px)`, an invalid template, and the rows collapsed. Fixed + regression test. 72 tests.

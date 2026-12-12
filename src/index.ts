@@ -41,7 +41,7 @@ function render(): void {
   if (!state.model) return;
   const scroller = app().querySelector<HTMLElement>(".scroller");
   const top = scroller?.scrollTop ?? 0;
-  const ui = { cursor: state.cursor, notices: [...(state.disc?.notices ?? []), ...state.notices], today: todayDay() };
+  const ui = { cursor: state.cursor, notices: [...(state.disc?.notices ?? []), ...state.notices], today: todayDay(), tags: tagsFrom(logseq.settings) };
   app().innerHTML = renderShell({ month: state.month, notices: ui.notices, error: state.error }, renderGrid(state.model, ui));
   const next = app().querySelector<HTMLElement>(".scroller");
   if (next) next.scrollTop = top;

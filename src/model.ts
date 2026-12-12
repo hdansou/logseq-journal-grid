@@ -29,6 +29,8 @@ export interface Totals {
 export interface MonthModel {
   month: Month;
   columns: Column[];
+  /** False when no property carries the sleep tag: the view asks for one instead of drawing an empty line. */
+  sleepTracked: boolean;
   rows: DayRow[];
   totals: Totals;
 }
@@ -103,7 +105,7 @@ export function buildMonth(month: Month, today: JournalDay, disc: Discovery, dat
     });
   }
 
-  return { month, columns: disc.columns, rows, totals: totalsOf(rows, disc.columns.map((c) => c.ident)) };
+  return { month, columns: disc.columns, sleepTracked: disc.sleep !== null, rows, totals: totalsOf(rows, disc.columns.map((c) => c.ident)) };
 }
 
 /** Totals over journal pages up to today; recomputed after every optimistic write. */

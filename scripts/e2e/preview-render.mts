@@ -9,7 +9,8 @@ import { renderShell } from "../../src/views/shell";
 
 const [mode, input, output, cursorRow] = process.argv.slice(2);
 const phase1 = JSON.parse(readFileSync(input, "utf8"));
-const disc = discover(phase1.props as PropRow[], tagsFrom({}));
+const tags = tagsFrom({ habitTag: process.env.HABIT_TAG, badHabitTag: process.env.BAD_HABIT_TAG });
+const disc = discover(phase1.props as PropRow[], tags);
 const month = phase1.month;
 
 if (mode === "queries") {
@@ -22,7 +23,7 @@ if (mode === "queries") {
   const data = JSON.parse(readFileSync(output, "utf8")) as MonthData;
   const model = buildMonth(month, todayDay(), disc, data);
   const row = Number(cursorRow ?? 6);
-  const ui = { cursor: { row, col: 0 }, notices: disc.notices, today: todayDay() };
+  const ui = { cursor: { row, col: 0 }, notices: disc.notices, today: todayDay(), tags };
   const css = readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8");
   const theme = process.env.THEME === "dark" ? ' data-theme="dark"' : "";
   const html = `<!doctype html><html${theme}><head><meta charset="utf-8"><style>${css}</style></head><body><div id="app">${renderShell(

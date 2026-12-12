@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Discovery } from "../discovery";
 import { buildMonth, type MonthModel } from "../model";
 import { esc, monthTitle } from "./common";
-import { OPEN_H, ROW_H, renderGrid, sleepGeometry, type GridUi } from "./grid";
+import { OPEN_H, ROW_H, gridColumns, renderGrid, sleepGeometry, type GridUi } from "./grid";
 
 const JOG = ":user.property/jog";
 const SMK = ":user.property/smk";
@@ -36,7 +36,9 @@ const model = (): MonthModel =>
     blocks: [[20261201, "a0", "A soft <beginning>\nCoffee by the window"]],
     refs: [],
   });
-const ui = (row: number, col = 0): GridUi => ({ cursor: { row, col }, notices: [], today: 20261211 });
+const TAGS = { habit: "habit", badHabit: "bad-habit", sleep: "sleep-hours", titleProp: "title" };
+const ui = (row: number, col = 0): GridUi => ({ cursor: { row, col }, notices: [], today: 20261211, tags: TAGS });
+const NO_DATA = { pages: [], checks: [], sleep: [], titles: [], blocks: [], refs: [] };
 /** The markup of row i: from its own div to the next row's. */
 const rowHtml = (html: string, i: number) => html.split(`style="height:${ROW_H}px" data-row="${i}">`).slice(1).join("").split('<div class="row')[0];
 
@@ -98,12 +100,52 @@ describe("renderGrid", () => {
   });
 });
 
+describe("empty and setup states", () => {
+  const noHabits: Discovery = { columns: [], sleep: null, title: null, notices: [] };
+
+  it("shows a setup card naming the configured tags when no habit is tagged", () => {
+    const m = buildMonth({ year: 2026, month: 12 }, 20261211, noHabits, NO_DATA);
+    const html = renderGrid(m, { ...ui(0), tags: { ...TAGS, habit: "daily<x>" } });
+    expect(html).toContain('class="setup"');
+    expect(html).toContain("#daily&lt;x&gt;");
+    expect(html).toContain("#bad-habit");
+    expect(html).toContain("#sleep-hours");
+  });
+
+  it("asks only for the sleep property when habits exist but sleep does not", () => {
+    const m = buildMonth({ year: 2026, month: 12 }, 20261211, { ...DISC, sleep: null }, NO_DATA);
+    const html = renderGrid(m, ui(0));
+    expect(html).not.toContain('class="setup"');
+    expect(html).toContain("Tag a number property #sleep-hours to draw the sleep line.");
+  });
+
+  it("says so when the month has no journal pages yet", () => {
+    const html = renderGrid(buildMonth({ year: 2026, month: 12 }, 20261211, DISC, NO_DATA), ui(0));
+    expect(html).toContain("No journal pages in December yet.");
+  });
+
+  it("says a future month has not started instead of listing empty days as missing", () => {
+    const html = renderGrid(buildMonth({ year: 2027, month: 1 }, 20261211, DISC, NO_DATA), ui(0));
+    expect(html).toContain("January hasn’t started yet.");
+    expect(html).not.toContain("No journal pages in January");
+  });
+
+  it("shows no banner on a normal month", () => {
+    expect(renderGrid(model(), ui(0))).not.toContain('class="banner"');
+  });
+});
+
 describe("layout", () => {
   // Regression: rows once had no column template, so every cell stacked in the first column (seen in the live preview).
   it("sets one column template for heads, rows and totals", () => {
     const html = renderGrid(model(), ui(0));
     expect(html).toContain('<section class="grid" style="--cols: 64px minmax(0, 1fr) repeat(2, 44px) 168px"');
     expect(html).not.toMatch(/class="(heads|totals)" style=/);
+  });
+
+  // Regression: with no habits, repeat(0, 44px) voided the template and the rows collapsed (seen in the live preview).
+  it("emits a valid template with zero habit columns", () => {
+    expect(gridColumns(0)).toBe("--cols: 64px minmax(0, 1fr) 168px");
   });
 });
 

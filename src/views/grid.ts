@@ -2,10 +2,11 @@
  * Variant B: one row per day, the cursor's row expanded with its preview, habit cells as buttons, and a sleep line drawn
  * as one SVG over the right-hand column. Pure: model + UI state in, HTML string out; index.ts delegates the events.
  */
+import type { Tags } from "../discovery";
 import type { MonthModel, DayRow } from "../model";
 import { dayOf } from "../month";
 import { dayLabel } from "../writes";
-import { esc, monthTitle } from "./common";
+import { esc, monthName, monthTitle } from "./common";
 
 export const ROW_H = 40;
 export const OPEN_H = 168;
@@ -17,6 +18,8 @@ export interface GridUi {
   cursor: { row: number; col: number };
   notices: string[];
   today: number;
+  /** Tag names from settings, quoted back in the setup card. */
+  tags: Tags;
 }
 
 /** A row opens when the cursor is on it and there is a journal to read. */
@@ -129,7 +132,29 @@ function sleepTip(m: MonthModel, ui: GridUi, g: SleepGeometry): string {
 
 /** One column template for header, rows and totals, set once on the section as --cols. */
 export function gridColumns(n: number): string {
-  return `--cols: 64px minmax(0, 1fr) repeat(${n}, 44px) ${SLEEP_W}px`;
+  // repeat(0, …) is invalid CSS and voids the whole template, so leave the habit tracks out when there are none.
+  return `--cols: 64px minmax(0, 1fr)${n > 0 ? ` repeat(${n}, 44px)` : ""} ${SLEEP_W}px`;
+}
+
+/** First run: nothing is tagged yet, so explain the one-time setup with the user's own tag names. */
+function setupCard(t: Tags): string {
+  return `<div class="setup">
+    <h2>Set up your habits</h2>
+    <ol>
+      <li>Create a <b>checkbox</b> property for each habit (for example Jogging), and tag it <code>#${esc(t.habit)}</code>.</li>
+      <li>Tag habits you want to avoid with <code>#${esc(t.badHabit)}</code> too; they turn orange when done.</li>
+      <li>Create a <b>number</b> property for hours slept and tag it <code>#${esc(t.sleep)}</code>.</li>
+    </ol>
+    <p>Columns appear as soon as a property is tagged. The tag names can be changed in the plugin settings.</p>
+  </div>`;
+}
+
+function banners(m: MonthModel, ui: GridUi): string {
+  const lines: string[] = [];
+  if (m.rows.every((r) => r.future)) lines.push(`${monthName(m.month)} hasn’t started yet.`);
+  else if (!m.rows.some((r) => r.pageUuid)) lines.push(`No journal pages in ${monthName(m.month)} yet.`);
+  if (m.columns.length && !m.sleepTracked) lines.push(`Tag a number property #${esc(ui.tags.sleep)} to draw the sleep line.`);
+  return lines.map((l) => `<p class="banner">${l}</p>`).join("");
 }
 
 export function renderGrid(m: MonthModel, ui: GridUi): string {
@@ -146,6 +171,7 @@ export function renderGrid(m: MonthModel, ui: GridUi): string {
     .join("");
   const avg = m.totals.sleepAvg === null ? "" : `avg ${m.totals.sleepAvg.toFixed(1)}h`;
   return `<section class="grid" style="${cols}" aria-label="${esc(monthTitle(m.month))} journal grid">
+    ${m.columns.length ? "" : setupCard(ui.tags)}${banners(m, ui)}
     <div class="heads">
       <span></span><span class="label">Days</span>${heads}
       <span class="sleep-head"><b>Sleep</b>${ticks}</span>
