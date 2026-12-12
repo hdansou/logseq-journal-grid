@@ -23,7 +23,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: Dec 2026 starts Tue, has 31 days; Feb 2028 has 29; Jan ← Dec rolls the year; today uses local date
       Est: ~20 min
 
-- [ ] **3. Discovery (RED→GREEN)** — `src/discovery.ts` + test
+- [x] **3. Discovery (RED→GREEN)** — `src/discovery.ts` + test
       Query rows → `Column[]` + sleep ident + skipped-notices; ordering; bad polarity; non-checkbox skipped; query failure → previous result
       Test: fixtures for 0 habits, mixed types, two #sleep properties, renamed property (same ident)
       Est: ~30 min
@@ -76,3 +76,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Task 0: Done — scaffold green (typecheck/test/build). Dropped `"type": "module"`: it breaks vite-plugin-logseq's CJS default export. `passWithNoTests` until task 2 adds tests.
 - [x] Task 1: Done — docs/api-notes.md. `false` round-trips; spec decision 1 stands. New requirement for task 4: block titles store refs as `[[uuid]]` / `#[[uuid]]`, so resolve them via `:block/refs`. User-property value writes are confirmed in task 11.
 - [x] Task 2: Done — src/month.ts, 7 tests green.
+- [x] Task 3: Done — src/discovery.ts, 10 tests; DISCOVERY_QUERY checked live against the Demo graph. A property tagged only #bad-habit also counts as a habit (friendlier than requiring both tags).
