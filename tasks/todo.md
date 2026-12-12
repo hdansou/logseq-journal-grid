@@ -28,7 +28,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: fixtures for 0 habits, mixed types, two #sleep properties, renamed property (same ident)
       Est: ~30 min
 
-- [ ] **4. Month model (RED→GREEN)** — `src/model.ts` + test
+- [x] **4. Month model (RED→GREEN)** — `src/model.ts` + test
       Query rows → `DayRow[]` for every day of the month (missing/future flags), title rule (title prop > first block, markup stripped), preview, tri-state cells, sleep; `Totals`
       Test: missing day 9, future days, empty journal → "Untitled", `[[link]]`/`#tag` stripped from titles, totals count only past logged days
       Est: ~40 min
@@ -77,3 +77,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Task 1: Done — docs/api-notes.md. `false` round-trips; spec decision 1 stands. New requirement for task 4: block titles store refs as `[[uuid]]` / `#[[uuid]]`, so resolve them via `:block/refs`. User-property value writes are confirmed in task 11.
 - [x] Task 2: Done — src/month.ts, 7 tests green.
 - [x] Task 3: Done — src/discovery.ts, 10 tests; DISCOVERY_QUERY checked live against the Demo graph. A property tagged only #bad-habit also counts as a habit (friendlier than requiring both tags).
+- [x] Task 4: Done — src/model.ts (18 tests), discovery now also finds the `title` property by name. Every query in monthQueries checked live. Found: number/text property values are entities in Datalog (join via :logseq.property/value / :block/title); recorded in api-notes. vitest config → .mts (silences the CJS warning).

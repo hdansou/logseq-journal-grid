@@ -14,14 +14,20 @@ export interface Column {
 export interface Discovery {
   columns: Column[];
   sleep: string | null;
+  /** The text property that overrides a day's title, found by name (spec decision 6). */
+  title: string | null;
   notices: string[];
 }
 
+/** Tag names from settings, plus the name of the day-title property. */
 export interface Tags {
   habit: string;
   badHabit: string;
   sleep: string;
+  titleProp: string;
 }
+
+const TEXT_TYPES = new Set(["default", "string"]);
 
 /** [ident, title, type, order, tag title] */
 export type PropRow = [string, string, string, string, string];
@@ -53,7 +59,9 @@ export function discover(rows: PropRow[], tags: Tags): Discovery {
   const notices: string[] = [];
   const habits: Prop[] = [];
   const sleeps: Prop[] = [];
+  let title: Prop | null = null;
   for (const p of props.values()) {
+    if (!title && p.title.toLowerCase() === tags.titleProp.toLowerCase() && TEXT_TYPES.has(p.type)) title = p;
     if (has(p, tags.habit) || has(p, tags.badHabit)) {
       if (p.type === "checkbox") habits.push(p);
       else notices.push(`${p.title} is a ${p.type} property; habits must be checkboxes.`);
@@ -68,13 +76,14 @@ export function discover(rows: PropRow[], tags: Tags): Discovery {
   return {
     columns: habits.sort(byOrder).map((p) => ({ ident: p.ident, title: p.title, bad: has(p, tags.badHabit) })),
     sleep: sleeps[0]?.ident ?? null,
+    title: title?.ident ?? null,
     notices,
   };
 }
 
 export type Loaded<T> = { ok: true; value: T } | { ok: false; value: T; error: string };
 
-const EMPTY: Discovery = { columns: [], sleep: null, notices: [] };
+const EMPTY: Discovery = { columns: [], sleep: null, title: null, notices: [] };
 
 /** A failed query must not make the columns vanish: keep the previous discovery and report the error. */
 export async function loadDiscovery(

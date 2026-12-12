@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { discover, loadDiscovery, type PropRow, type Tags } from "./discovery";
 
-const TAGS: Tags = { habit: "habit", badHabit: "bad-habit", sleep: "sleep" };
+const TAGS: Tags = { habit: "habit", badHabit: "bad-habit", sleep: "sleep", titleProp: "title" };
 // [ident, title, type, order, tag title]
 const row = (ident: string, title: string, type: string, order: string, tag: string): PropRow => [ident, title, type, order, tag];
 
 describe("discover", () => {
   it("returns no columns and no sleep for an empty graph", () => {
-    expect(discover([], TAGS)).toEqual({ columns: [], sleep: null, notices: [] });
+    expect(discover([], TAGS)).toEqual({ columns: [], sleep: null, title: null, notices: [] });
   });
 
   it("turns checkbox properties tagged #habit into columns, ordered by :block/order", () => {
@@ -66,6 +66,17 @@ describe("discover", () => {
     ]);
   });
 
+  it("finds the day-title property by name, text types only", () => {
+    const r = discover(
+      [
+        row(":user.property/title-q1", "Title", "default", "a", "Property"),
+        row(":user.property/title-q2", "title", "checkbox", "b", "Property"),
+      ],
+      TAGS,
+    );
+    expect(r.title).toBe(":user.property/title-q1");
+  });
+
   it("falls back to the title when order is missing", () => {
     const r = discover(
       [row(":user.property/b", "Bravo", "checkbox", "", "habit"), row(":user.property/a", "Alpha", "checkbox", "", "habit")],
@@ -76,7 +87,7 @@ describe("discover", () => {
 });
 
 describe("loadDiscovery", () => {
-  const prev = { columns: [{ ident: ":user.property/a", title: "A", bad: false }], sleep: null, notices: [] };
+  const prev = { columns: [{ ident: ":user.property/a", title: "A", bad: false }], sleep: null, title: null, notices: [] };
 
   it("runs the query and discovers", async () => {
     const r = await loadDiscovery(async () => [row(":user.property/a", "A", "checkbox", "a", "habit")], TAGS, null);
