@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar heatmap</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid #1f6f7a;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1360px; box-sizing: border-box; padding: 32px 40px; background: #eef2f3; font-family: Inter, system-ui, sans-serif; color: #1d2a2e; font-size: 14px; display: flex; gap: 32px">
+  <div style="flex: 1 1 auto; min-width: 0">
+    <div style="font-size: 13px; color: #56676c">Variant C · calendar heatmap</div>
+    <h1 style="font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 48px; line-height: 1.05; margin: 4px 0 20px">December ’26</h1>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px">
+      <sc-for list="{{wk}}" as="w" hint-placeholder-count="7">
+        <span style="font-size: 12px; color: #56676c; padding-left: 4px">{{w}}</span>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+        <div style="height: 136px; box-sizing: border-box; border-radius: 12px; padding: 10px; background: {{c.bg}}; border: 1px {{c.bstyle}} {{c.bd}}; opacity: {{c.op}}; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 0 0 2px {{c.ring}}">
+          <sc-if value="{{c.real}}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{c.select}}" aria-label="{{c.aria}}" style="display: flex; gap: 6px; align-items: baseline; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; min-height: 0">
+              <span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1; font-weight: {{c.weight}}">{{c.d}}</span>
+              <span style="font-size: 11px; color: #56676c">{{c.tag}}</span>
+            </button>
+            <span style="font-size: 12px; line-height: 1.35; height: 32px; overflow: hidden; color: #2f3f44">{{c.title}}</span>
+            <sc-if value="{{c.missing}}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{c.create}}" style="border: 1px dashed #b9c7cb; background: transparent; border-radius: 6px; height: 26px; font-size: 12px; color: #1f6f7a">+ Create</button>
+            </sc-if>
+            <sc-if value="{{c.loggable}}" hint-placeholder-val="{{ true }}">
+              <span style="display: flex; gap: 4px">
+                <sc-for list="{{c.marks}}" as="m" hint-placeholder-count="5">
+                  <button onClick="{{m.click}}" aria-label="{{m.label}}" style="width: 18px; height: 18px; padding: 0; border-radius: 5px; border: 1px solid #cfd9dc; background: {{m.fill}}; cursor: pointer"></button>
+                </sc-for>
+              </span>
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #56676c">
+                <span style="flex: 1; height: 4px; border-radius: 2px; background: #dbe3e6; overflow: hidden"><span style="display: block; height: 4px; width: {{c.sleepPct}}%; background: #1f6f7a"></span></span>
+                {{c.sleep}}
+              </span>
+            </sc-if>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top: 14px; font-size: 12px; color: #56676c">Each tile is a day. Pick a habit on the right to turn the month into a heatmap for it. Squares in a tile cycle unset → yes → no.</div>
+  </div>
+
+  <div style="flex: 0 0 260px; display: flex; flex-direction: column; gap: 16px; padding-top: 70px">
+    <div style="font-size: 13px; font-weight: 600">Colour the month by</div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{lenses}}" as="l" hint-placeholder-count="6">
+        <button onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid {{l.bd}}; background: {{l.bg}}; cursor: pointer; text-align: left">
+          <span style="font-weight: 500">{{l.n}}</span>
+          <span style="font-size: 12px; color: {{l.ink}}">{{l.stat}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="border-top: 1px solid #d3dde0; padding-top: 16px">
+      <div style="font-size: 12px; color: #56676c">{{sel.when}}</div>
+      <div style="font-family: Newsreader, Georgia, serif; font-size: 24px; line-height: 1.2; margin-top: 4px">{{sel.title}}</div>
+      <div style="margin-top: 8px; line-height: 1.5; color: #2f3f44">{{sel.preview}}</div>
+      <sc-if value="{{sel.can}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{sel.open}}" style="margin-top: 12px; height: 40px; padding: 0 14px; border: 1px solid #cfd9dc; border-radius: 10px; background: #fff">→ Open day</button>
+      </sc-if>
+    </div>
+    <div style="font-size: 12px; color: #1f6f7a; font-weight: 500">{{note}}</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":980}}'>
+class Component extends DCLogic {
+  base() {
+    if (this._b) return this._b;
+    const habits = [
+      { k: 'jog', n: 'Jogging', bad: false }, { k: 'med', n: 'Meditation', bad: false },
+      { k: 'read', n: 'Read 5+ pages', bad: false }, { k: 'scr', n: '5h+ screentime', bad: true },
+      { k: 'smk', n: 'Smoking', bad: true }];
+    const titles = ['A soft beginning to December', 'Heavy mornings, small wins', 'Questioning the timeline', 'Deserted',
+      'Too many open tabs', 'Learning to rest', 'Wanting steadiness', 'Noticing the growth', null, 'Moving with time', 'An alright day'];
+    const previews = [
+      'Slow start. Coffee by the window, no plans until noon, and that felt right.',
+      'Woke up groggy three days running. Still shipped the small fix I had been avoiding.',
+      'Re-read the plan for Q1. Half of it assumes a pace I have never kept.',
+      'Office was empty. Got more done in four quiet hours than all of last week.',
+      'Forty browser tabs and none of them the thing I meant to do. Closed them all at 6.',
+      'Took the afternoon off on purpose. Long walk, early dinner, no screens after nine.',
+      'Noticed how easily small things move my mood. Maybe steadiness is something you practise.',
+      'Looked back at the October notes. The habits are sticking more than I thought.',
+      '',
+      'A good rhythm today. Deep work in the morning, errands after lunch.',
+      'Nothing special, nothing wrong. Writing it down anyway.'];
+    const sleep = [6, 7, 5, 7, 8, 7.5, 7, 8, null, 9, 8];
+    const cells = {};
+    for (let d = 1; d <= 11; d++) {
+      if (!titles[d - 1]) continue;
+      habits.forEach((h, i) => {
+        const r = (d * 7 + i * 13 + d * i) % 6;
+        cells[d + '-' + h.k] = h.bad ? (r < 2 ? 'yes' : r < 5 ? 'no' : null) : (r < 4 ? 'yes' : r < 5 ? 'no' : null);
+      });
+    }
+    this._b = { habits, titles, previews, sleep, cells, today: 11, days: 31 };
+    return this._b;
+  }
+  st() {
+    const s = this.state || {};
+    return { cells: s.cells || this.base().cells, sel: s.sel ?? 11, lens: s.lens ?? 'all', note: s.note || '' };
+  }
+  cycle(d, c) {
+    const b = this.base(), s = this.st(), key = d + '-' + b.habits[c].k, v = s.cells[key];
+    const nv = v == null ? 'yes' : v === 'yes' ? 'no' : null;
+    this.setState({ sel: d, cells: { ...s.cells, [key]: nv }, note: b.habits[c].n + ', Dec ' + d + ': ' + (nv || 'unset') });
+  }
+  streak(k) {
+    const b = this.base(), s = this.st();
+    let n = 0;
+    for (let d = b.today; d >= 1; d--) { if (s.cells[d + '-' + k] === 'yes') n++; else if (b.titles[d - 1]) break; }
+    return n;
+  }
+  renderVals() {
+    const b = this.base(), s = this.st();
+    const LONG = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const lensH = b.habits.find((h) => h.k === s.lens);
+    const cells = [];
+    const lead = 1;
+    for (let p = 0; p < lead; p++) cells.push({ real: false, bg: 'transparent', bd: 'transparent', bstyle: 'solid', op: '1', ring: 'transparent' });
+    for (let d = 1; d <= b.days; d++) {
+      const i = d - 1, future = d > b.today, title = b.titles[i], missing = !future && !title;
+      const marks = b.habits.map((h, c) => {
+        const v = s.cells[d + '-' + h.k];
+        return {
+          fill: v === 'yes' ? (h.bad ? '#e4572e' : '#0f9d76') : v === 'no' ? '#c9d3d6' : '#ffffff',
+          label: h.n + ', December ' + d + ': ' + (v || 'unset'), click: () => this.cycle(d, c)
+        };
+      });
+      let bg = '#f8fafb';
+      if (lensH && !future && title) {
+        const v = s.cells[d + '-' + lensH.k];
+        bg = v === 'yes' ? (lensH.bad ? '#fbd8cb' : '#c9ecdf') : v === 'no' ? '#e6ecee' : '#ffffff';
+      }
+      cells.push({
+        real: true, d, tag: d === b.today ? 'Today · ' + LONG[(d + 1) % 7] : LONG[(d + 1) % 7],
+        title: title || (future ? '' : 'No journal'), missing, loggable: !future && !!title,
+        aria: 'Select December ' + d, select: () => this.setState({ sel: d }),
+        create: () => this.setState({ sel: d, note: 'Would create the Dec ' + d + ' journal page and open it' }),
+        marks, sleep: b.sleep[i] == null ? '–' : b.sleep[i] + 'h', sleepPct: b.sleep[i] == null ? 0 : Math.round(b.sleep[i] / 11 * 100),
+        bg, bd: missing ? '#b9c7cb' : '#d6dfe2', bstyle: missing ? 'dashed' : 'solid',
+        op: future ? '0.45' : '1', weight: d === b.today ? '600' : '500',
+        ring: s.sel === d ? '#1f6f7a' : 'transparent'
+      });
+    }
+    while (cells.length % 7) cells.push({ real: false, bg: 'transparent', bd: 'transparent', bstyle: 'solid', op: '1', ring: 'transparent' });
+    const logged = b.titles.slice(0, b.today).filter(Boolean).length;
+    const lenses = [{ k: 'all', n: 'Nothing (all habits)', stat: logged + ' days logged', bad: false }].concat(b.habits.map((h) => {
+      let y = 0;
+      for (let d = 1; d <= b.today; d++) if (s.cells[d + '-' + h.k] === 'yes') y++;
+      const st = this.streak(h.k);
+      return { k: h.k, n: h.n, bad: h.bad, stat: h.bad ? y + ' days' : y + '/' + logged + (st > 1 ? ' · ' + st + ' streak' : '') };
+    })).map((l) => ({
+      ...l, on: s.lens === l.k ? 'true' : 'false',
+      bg: s.lens === l.k ? '#ffffff' : 'transparent', bd: s.lens === l.k ? '#1f6f7a' : '#d3dde0',
+      ink: l.bad ? '#b43a17' : '#0a7457', pick: () => this.setState({ lens: l.k })
+    }));
+    const i = s.sel - 1, t = b.titles[i];
+    return {
+      wk: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], cells, lenses,
+      sel: {
+        when: LONG[(s.sel + 1) % 7] + ', December ' + s.sel,
+        title: t || (s.sel > b.today ? 'Not yet' : 'No journal this day'),
+        preview: b.previews[i] || '', can: !!t,
+        open: () => this.setState({ note: 'Would open the Dec ' + s.sel + ' journal' })
+      },
+      note: s.note
+    };
+  }
+}
+</script>
+</body>
+</html>

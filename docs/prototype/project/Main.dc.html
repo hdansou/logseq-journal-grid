@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dense ledger</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid #1f6f7a;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1040px; box-sizing: border-box; padding: 32px 40px; background: #eef2f3; font-family: Inter, system-ui, sans-serif; color: #1d2a2e; font-size: 14px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div>
+      <div style="font-size: 13px; color: #56676c">Variant A · dense ledger</div>
+      <h1 style="font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 44px; line-height: 1.05; margin: 4px 0 0">December ’26</h1>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button aria-label="Previous month" style="height: 36px; padding: 0 12px; border: 1px solid #cfd9dc; background: #f7f9fa; border-radius: 8px">‹ Nov</button>
+      <button aria-label="Next month" style="height: 36px; padding: 0 12px; border: 1px solid #cfd9dc; background: #f7f9fa; border-radius: 8px">Jan ›</button>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 22px 30px minmax(0, 1fr) repeat(5, 44px) 168px; align-items: end; height: 96px; margin-top: 8px">
+    <span></span><span></span>
+    <span style="font-size: 12px; color: #56676c; padding-bottom: 6px">Journal</span>
+    <sc-for list="{{habits}}" as="h" hint-placeholder-count="5">
+      <span style="display: block; width: 44px; height: 90px; position: relative">
+        <span style="position: absolute; left: 18px; bottom: 6px; transform: rotate(-50deg); transform-origin: left bottom; white-space: nowrap; font-size: 12px; color: {{h.ink}}">{{h.n}}</span>
+      </span>
+    </sc-for>
+    <span style="display: block; position: relative; height: 40px">
+      <span style="position: absolute; right: 4px; top: 0; font-size: 12px; font-weight: 600">Sleep</span>
+      <sc-for list="{{ticks}}" as="t" hint-placeholder-count="7">
+        <span style="position: absolute; bottom: 4px; left: {{t.left}}px; font-size: 11px; color: #56676c">{{t.label}}</span>
+      </sc-for>
+    </span>
+  </div>
+
+  <div onKeyDown="{{key}}" style="position: relative">
+    <sc-for list="{{rows}}" as="row" hint-placeholder-count="31">
+      <div style="display: grid; grid-template-columns: 22px 30px minmax(0, 1fr) repeat(5, 44px) 168px; align-items: center; height: 30px; border-top: 1px solid {{row.sep}}; background: {{row.bg}}; opacity: {{row.op}}">
+        <span style="font-size: 12px; color: #56676c; padding-left: 4px">{{row.dow}}</span>
+        <span style="font-size: 12px; color: #56676c; font-variant-numeric: tabular-nums">{{row.num}}</span>
+        <sc-if value="{{row.missing}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{row.create}}" style="justify-self: start; border: 1px dashed #b9c7cb; background: transparent; border-radius: 6px; height: 24px; padding: 0 8px; font-size: 12px; color: #1f6f7a">{{row.missingLabel}}</button>
+        </sc-if>
+        <sc-if value="{{row.hasTitle}}" hint-placeholder-val="{{ true }}">
+          <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: {{row.weight}}; padding-right: 12px">{{row.title}}</span>
+        </sc-if>
+        <sc-if value="{{row.blank}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+        <sc-for list="{{row.cells}}" as="c" hint-placeholder-count="5">
+          <button onClick="{{c.click}}" aria-label="{{c.label}}" style="width: 26px; height: 22px; margin-left: 9px; padding: 0; border-radius: 6px; border: 1px solid #d3dde0; background: #fbfcfc; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 2px {{c.ring}}">
+            <span style="display: block; width: {{c.w}}px; height: {{c.h}}px; border-radius: 3px; background: {{c.fill}}"></span>
+          </button>
+        </sc-for>
+        <span></span>
+      </div>
+    </sc-for>
+    <svg aria-hidden="true" width="168" height="{{svgH}}" style="position: absolute; right: 0; top: 0; pointer-events: none">
+      <sc-for list="{{grid}}" as="g" hint-placeholder-count="0">
+        <circle cx="{{g.cx}}" cy="{{g.cy}}" r="1" fill="#b9c7cb"></circle>
+      </sc-for>
+      <sc-for list="{{segs}}" as="s" hint-placeholder-count="2">
+        <polyline points="{{s.pts}}" fill="none" stroke="#1f6f7a" stroke-width="1.5" stroke-linejoin="round"></polyline>
+      </sc-for>
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="10">
+        <circle cx="{{d.cx}}" cy="{{d.cy}}" r="{{d.r}}" fill="#1f6f7a"></circle>
+      </sc-for>
+    </svg>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 22px 30px minmax(0, 1fr) repeat(5, 44px) 168px; align-items: center; height: 40px; border-top: 2px solid #b9c7cb">
+    <span></span><span></span>
+    <span style="font-size: 12px; color: #56676c">So far this month</span>
+    <sc-for list="{{totals}}" as="t" hint-placeholder-count="5">
+      <span style="font-size: 12px; font-weight: 600; text-align: center; color: {{t.ink}}">{{t.label}}</span>
+    </sc-for>
+    <span style="font-size: 12px; font-weight: 600; text-align: right; padding-right: 4px">{{avgSleep}}</span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: #56676c">
+    <span>Click a cell, then: j k move · h l column · space cycles unset → yes → no · t today · enter opens the day</span>
+    <span style="color: #1f6f7a; font-weight: 500">{{note}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":1290}}'>
+class Component extends DCLogic {
+  base() {
+    if (this._b) return this._b;
+    const habits = [
+      { k: 'jog', n: 'Jogging', bad: false }, { k: 'med', n: 'Meditation', bad: false },
+      { k: 'read', n: 'Read 5+ pages', bad: false }, { k: 'scr', n: '5h+ screentime', bad: true },
+      { k: 'smk', n: 'Smoking', bad: true }];
+    const titles = ['A soft beginning to December', 'Heavy mornings, small wins', 'Questioning the timeline', 'Deserted',
+      'Too many open tabs', 'Learning to rest', 'Wanting steadiness', 'Noticing the growth', null, 'Moving with time', 'An alright day'];
+    const sleep = [6, 7, 5, 7, 8, 7.5, 7, 8, null, 9, 8];
+    const cells = {};
+    for (let d = 1; d <= 11; d++) {
+      if (!titles[d - 1]) continue;
+      habits.forEach((h, i) => {
+        const r = (d * 7 + i * 13 + d * i) % 6;
+        cells[d + '-' + h.k] = h.bad ? (r < 2 ? 'yes' : r < 5 ? 'no' : null) : (r < 4 ? 'yes' : r < 5 ? 'no' : null);
+      });
+    }
+    this._b = { habits, titles, sleep, cells, today: 11, days: 31 };
+    return this._b;
+  }
+  st() {
+    const s = this.state || {};
+    return { cells: s.cells || this.base().cells, r: s.r ?? 10, c: s.c ?? 0, note: s.note || '' };
+  }
+  hit(i, c) {
+    const b = this.base(), s = this.st(), d = i + 1;
+    if (d > b.today) return this.setState({ r: i, c, note: 'Future days can’t be logged yet' });
+    if (!b.titles[i]) return this.setState({ r: i, c, note: 'No journal for Dec ' + d + ' yet: create it first' });
+    const key = d + '-' + b.habits[c].k, v = s.cells[key];
+    const nv = v == null ? 'yes' : v === 'yes' ? 'no' : null;
+    this.setState({ r: i, c, cells: { ...s.cells, [key]: nv }, note: b.habits[c].n + ', Dec ' + d + ': ' + (nv || 'unset') });
+  }
+  key(e) {
+    const b = this.base(), s = this.st(), k = e.key;
+    let r = s.r, c = s.c;
+    if (k === 'j' || k === 'ArrowDown') r = Math.min(b.days - 1, r + 1);
+    else if (k === 'k' || k === 'ArrowUp') r = Math.max(0, r - 1);
+    else if (k === 'l' || k === 'ArrowRight') c = Math.min(4, c + 1);
+    else if (k === 'h' || k === 'ArrowLeft') c = Math.max(0, c - 1);
+    else if (k === 't') r = b.today - 1;
+    else if (k === ' ') { e.preventDefault(); this.hit(r, c); return; }
+    else if (k === 'Enter') { e.preventDefault(); this.setState({ note: 'Would open the Dec ' + (r + 1) + ' journal' }); return; }
+    else return;
+    e.preventDefault();
+    this.setState({ r, c });
+  }
+  renderVals() {
+    const b = this.base(), s = this.st(), RH = 31, W = 168;
+    const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const x = (h) => 12 + (h - 5) / 6 * (W - 24);
+    const rows = [];
+    for (let d = 1; d <= b.days; d++) {
+      const i = d - 1, wd = (d + 1) % 7, future = d > b.today, title = b.titles[i], missing = !future && !title;
+      const cells = b.habits.map((h, c) => {
+        const v = future || missing ? null : s.cells[d + '-' + h.k];
+        return {
+          fill: v === 'yes' ? (h.bad ? '#e4572e' : '#0f9d76') : v === 'no' ? '#9fb0b5' : 'transparent',
+          w: v === 'no' ? 10 : 12, h: v === 'no' ? 2 : 12,
+          ring: s.r === i && s.c === c ? '#1f6f7a' : 'transparent',
+          label: h.n + ', December ' + d + ': ' + (v || 'unset'),
+          click: () => this.hit(i, c)
+        };
+      });
+      rows.push({
+        dow: DOW[wd], num: String(d).padStart(2, '0'), title: title || '',
+        hasTitle: !!title, missing, blank: future,
+        missingLabel: '+ Create journal for Dec ' + d,
+        create: () => this.setState({ note: 'Would create the Dec ' + d + ' journal page and open it' }),
+        bg: d === b.today ? '#dcefef' : s.r === i ? '#e5ecee' : 'transparent',
+        op: future ? '0.45' : '1', weight: d === b.today ? '600' : '400',
+        sep: wd === 1 ? '#a9b9bd' : '#dbe3e6', cells
+      });
+    }
+    const segs = [], dots = [], grid = [];
+    let cur = [];
+    b.sleep.forEach((h, i) => {
+      const cy = i * RH + RH / 2;
+      if (h == null) { if (cur.length > 1) segs.push({ pts: cur.join(' ') }); cur = []; return; }
+      cur.push(x(h).toFixed(1) + ',' + cy);
+      dots.push({ cx: x(h).toFixed(1), cy, r: i === s.r ? 4 : 2.5 });
+    });
+    if (cur.length > 1) segs.push({ pts: cur.join(' ') });
+    for (let i = 0; i < b.days; i++) for (let h = 5; h <= 11; h++) grid.push({ cx: x(h).toFixed(1), cy: i * RH + RH / 2 });
+    const logged = b.titles.slice(0, b.today).filter(Boolean).length;
+    const totals = b.habits.map((h) => {
+      let y = 0;
+      for (let d = 1; d <= b.today; d++) if (s.cells[d + '-' + h.k] === 'yes') y++;
+      return { label: h.bad ? y + ' days' : y + '/' + logged, ink: h.bad ? '#b43a17' : '#0a7457' };
+    });
+    const known = b.sleep.filter((h) => h != null);
+    return {
+      habits: b.habits.map((h) => ({ n: h.n, ink: h.bad ? '#b43a17' : '#1d2a2e' })),
+      ticks: [5, 6, 7, 8, 9, 10, 11].map((h) => ({ label: h + 'h', left: (x(h) - 8).toFixed(0) })),
+      rows, segs, dots, grid, svgH: b.days * RH, totals,
+      avgSleep: 'avg ' + (known.reduce((a, v) => a + v, 0) / known.length).toFixed(1) + 'h',
+      note: s.note, key: (e) => this.key(e)
+    };
+  }
+}
+</script>
+</body>
+</html>

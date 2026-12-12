@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Expanded row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid #1f6f7a;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1100px; box-sizing: border-box; padding: 24px 32px 32px; background: #e9eff1; font-family: Inter, system-ui, sans-serif; color: #1d2a2e; font-size: 15px">
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+    <div style="display: flex; border: 1px solid #cfd9dc; border-radius: 10px; background: #f4f7f8">
+      <button aria-label="Previous month" style="height: 40px; padding: 0 14px; border: 0; background: transparent">‹ Nov</button>
+      <button aria-label="Next month" style="height: 40px; padding: 0 14px; border: 0; border-left: 1px solid #cfd9dc; background: transparent">Jan ›</button>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <span style="font-size: 13px; color: #56676c">Variant B · expanded row</span>
+      <button onClick="{{goToday}}" style="height: 40px; padding: 0 14px; border: 1px solid #cfd9dc; border-radius: 10px; background: #f4f7f8">Today</button>
+    </div>
+  </div>
+  <h1 style="font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 52px; line-height: 1.05; margin: 20px 0 0">December ’26</h1>
+
+  <div style="display: grid; grid-template-columns: 72px minmax(0, 1fr) repeat(5, 52px) 220px; align-items: end; height: 90px">
+    <span></span>
+    <span style="font-size: 14px; font-weight: 600; padding-bottom: 8px">Memories</span>
+    <sc-for list="{{habits}}" as="h" hint-placeholder-count="5">
+      <span style="display: block; height: 84px; position: relative">
+        <span style="position: absolute; left: 22px; bottom: 8px; transform: rotate(-50deg); transform-origin: left bottom; white-space: nowrap; font-size: 13px; color: {{h.ink}}">{{h.n}}</span>
+      </span>
+    </sc-for>
+    <span style="display: block; position: relative; height: 56px">
+      <span style="position: absolute; right: 8px; top: 0; font-size: 14px; font-weight: 600">Sleep</span>
+      <sc-for list="{{ticks}}" as="t" hint-placeholder-count="7">
+        <span style="position: absolute; bottom: 8px; left: {{t.left}}px; font-size: 12px; color: #56676c">{{t.label}}</span>
+      </sc-for>
+    </span>
+  </div>
+
+  <div onKeyDown="{{key}}" style="position: relative">
+    <sc-for list="{{rows}}" as="row" hint-placeholder-count="31">
+      <div style="display: grid; grid-template-columns: 72px minmax(0, 1fr) repeat(5, 52px) 220px; align-items: center; height: {{row.h}}px; box-sizing: border-box; border-top: 1px solid {{row.sep}}; background: {{row.bg}}; border-radius: {{row.rad}}px; opacity: {{row.op}}">
+        <sc-if value="{{row.open}}" hint-placeholder-val="{{ false }}">
+          <span style="align-self: start; padding: 20px 0 0 16px">
+            <span style="display: block; font-size: 13px; font-weight: 600; color: #3c4d52">{{row.dowLong}}</span>
+            <span style="display: block; font-family: Newsreader, Georgia, serif; font-size: 44px; line-height: 1">{{row.d}}</span>
+          </span>
+          <span style="align-self: start; padding: 20px 24px 0 0">
+            <span style="display: block; font-weight: 600">{{row.title}}</span>
+            <span style="display: block; margin-top: 4px; line-height: 1.5; color: #2f3f44; max-height: 68px; overflow: hidden">{{row.preview}}</span>
+            <button onClick="{{row.open_}}" style="margin-top: 12px; height: 36px; padding: 0 14px; border: 1px solid #cfd9dc; border-radius: 10px; background: #fff">→ Open day</button>
+          </span>
+        </sc-if>
+        <sc-if value="{{row.closed}}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 13px; color: #56676c; padding-left: 16px; font-variant-numeric: tabular-nums">{{row.dow}}  {{row.num}}</span>
+          <sc-if value="{{row.missing}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{row.create}}" style="justify-self: start; border: 1px dashed #b9c7cb; background: transparent; border-radius: 8px; height: 30px; padding: 0 10px; font-size: 13px; color: #1f6f7a">{{row.missingLabel}}</button>
+          </sc-if>
+          <sc-if value="{{row.hasTitle}}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{row.select}}" style="justify-self: stretch; text-align: left; border: 0; background: transparent; padding: 0 16px 0 0; height: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: {{row.weight}}; cursor: pointer">{{row.title}}</button>
+          </sc-if>
+          <sc-if value="{{row.blank}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+        </sc-if>
+        <sc-for list="{{row.cells}}" as="c" hint-placeholder-count="5">
+          <button onClick="{{c.click}}" aria-label="{{c.label}}" style="width: 30px; height: 30px; margin-left: 11px; padding: 0; border-radius: 8px; border: 1px solid #d3dde0; background: #fbfcfc; display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 2px rgba(20, 40, 45, 0.08), 0 0 0 2px {{c.ring}}">
+            <span style="display: block; width: {{c.w}}px; height: {{c.h}}px; border-radius: 4px; background: {{c.fill}}"></span>
+          </button>
+        </sc-for>
+        <span></span>
+      </div>
+    </sc-for>
+    <svg aria-hidden="true" width="220" height="{{svgH}}" style="position: absolute; right: 0; top: 0; pointer-events: none">
+      <sc-for list="{{grid}}" as="g" hint-placeholder-count="0">
+        <circle cx="{{g.cx}}" cy="{{g.cy}}" r="1.2" fill="#b9c7cb"></circle>
+      </sc-for>
+      <sc-for list="{{segs}}" as="s" hint-placeholder-count="2">
+        <polyline points="{{s.pts}}" fill="none" stroke="#1f6f7a" stroke-width="1.6" stroke-linejoin="round"></polyline>
+      </sc-for>
+      <sc-for list="{{dots}}" as="d" hint-placeholder-count="10">
+        <circle cx="{{d.cx}}" cy="{{d.cy}}" r="{{d.r}}" fill="#1f6f7a"></circle>
+      </sc-for>
+    </svg>
+    <sc-if value="{{sleepTip.show}}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; top: {{sleepTip.top}}px; right: 12px; width: 92px; font-size: 13px; line-height: 1.45; color: #2f3f44; pointer-events: none">
+        <div style="font-weight: 600; color: #1d2a2e">{{sleepTip.hours}}</div>
+        <div>{{sleepTip.range}}</div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: #56676c">
+    <span>Click a title to expand it · j k move · h l column · space cycles a cell · t today · enter opens the day</span>
+    <span style="color: #1f6f7a; font-weight: 500">{{note}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":1700}}'>
+class Component extends DCLogic {
+  base() {
+    if (this._b) return this._b;
+    const habits = [
+      { k: 'jog', n: 'Jogging', bad: false }, { k: 'med', n: 'Meditation', bad: false },
+      { k: 'read', n: 'Read 5+ pages', bad: false }, { k: 'scr', n: '5h+ screentime', bad: true },
+      { k: 'smk', n: 'Smoking', bad: true }];
+    const titles = ['A soft beginning to December', 'Heavy mornings, small wins', 'Questioning the timeline', 'Deserted',
+      'Too many open tabs', 'Learning to rest', 'Wanting steadiness', 'Noticing the growth', null, 'Moving with time', 'An alright day'];
+    const previews = [
+      'Slow start. Coffee by the window, no plans until noon, and that felt right.',
+      'Woke up groggy three days running. Still shipped the small fix I had been avoiding.',
+      'Re-read the plan for Q1. Half of it assumes a pace I have never kept.',
+      'Office was empty. Got more done in four quiet hours than all of last week.',
+      'Forty browser tabs and none of them the thing I meant to do. Closed them all at 6.',
+      'Took the afternoon off on purpose. Long walk, early dinner, no screens after nine.',
+      'Noticed how easily small things move my mood: a comment, a look, a memory. Maybe steadiness is something you practise.',
+      'Looked back at the October notes. The habits are sticking more than I thought.',
+      '',
+      'A good rhythm today. Deep work in the morning, errands after lunch.',
+      'Nothing special, nothing wrong. Writing it down anyway.'];
+    const sleep = [6, 7, 5, 7, 8, 7.5, 7, 8, null, 9, 8];
+    const cells = {};
+    for (let d = 1; d <= 11; d++) {
+      if (!titles[d - 1]) continue;
+      habits.forEach((h, i) => {
+        const r = (d * 7 + i * 13 + d * i) % 6;
+        cells[d + '-' + h.k] = h.bad ? (r < 2 ? 'yes' : r < 5 ? 'no' : null) : (r < 4 ? 'yes' : r < 5 ? 'no' : null);
+      });
+    }
+    this._b = { habits, titles, previews, sleep, cells, today: 11, days: 31 };
+    return this._b;
+  }
+  st() {
+    const s = this.state || {};
+    return { cells: s.cells || this.base().cells, r: s.r ?? 6, c: s.c ?? 0, note: s.note || '' };
+  }
+  hit(i, c) {
+    const b = this.base(), s = this.st(), d = i + 1;
+    if (d > b.today) return this.setState({ r: i, c, note: 'Future days can’t be logged yet' });
+    if (!b.titles[i]) return this.setState({ r: i, c, note: 'No journal for Dec ' + d + ' yet: create it first' });
+    const key = d + '-' + b.habits[c].k, v = s.cells[key];
+    const nv = v == null ? 'yes' : v === 'yes' ? 'no' : null;
+    this.setState({ r: i, c, cells: { ...s.cells, [key]: nv }, note: b.habits[c].n + ', Dec ' + d + ': ' + (nv || 'unset') });
+  }
+  key(e) {
+    const b = this.base(), s = this.st(), k = e.key;
+    let r = s.r, c = s.c;
+    if (k === 'j' || k === 'ArrowDown') r = Math.min(b.days - 1, r + 1);
+    else if (k === 'k' || k === 'ArrowUp') r = Math.max(0, r - 1);
+    else if (k === 'l' || k === 'ArrowRight') c = Math.min(4, c + 1);
+    else if (k === 'h' || k === 'ArrowLeft') c = Math.max(0, c - 1);
+    else if (k === 't') r = b.today - 1;
+    else if (k === ' ') { e.preventDefault(); this.hit(r, c); return; }
+    else if (k === 'Enter') { e.preventDefault(); this.setState({ note: 'Would open the Dec ' + (r + 1) + ' journal' }); return; }
+    else return;
+    e.preventDefault();
+    this.setState({ r, c });
+  }
+  renderVals() {
+    const b = this.base(), s = this.st(), RH = 40, EX = 176, W = 220;
+    const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], LONG = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const x = (h) => 14 + (h - 5) / 6 * (W - 120);
+    const rows = [], mids = [];
+    let top = 0;
+    for (let d = 1; d <= b.days; d++) {
+      const i = d - 1, wd = (d + 1) % 7, future = d > b.today, title = b.titles[i], missing = !future && !title;
+      const open = s.r === i && !!title;
+      const h = open ? EX : RH;
+      mids.push(top + h / 2);
+      top += h;
+      const cells = b.habits.map((hb, c) => {
+        const v = future || missing ? null : s.cells[d + '-' + hb.k];
+        return {
+          fill: v === 'yes' ? (hb.bad ? '#e4572e' : '#0f9d76') : v === 'no' ? '#9fb0b5' : 'transparent',
+          w: v === 'no' ? 12 : 14, h: v === 'no' ? 2 : 14,
+          ring: s.r === i && s.c === c ? '#1f6f7a' : 'transparent',
+          label: hb.n + ', December ' + d + ': ' + (v || 'unset'),
+          click: () => this.hit(i, c)
+        };
+      });
+      rows.push({
+        d, dow: DOW[wd], dowLong: LONG[wd], num: String(d).padStart(2, '0'),
+        title: title || '', preview: b.previews[i] || '',
+        open, closed: !open, hasTitle: !!title, missing, blank: future,
+        missingLabel: '+ Create journal for Dec ' + d,
+        create: () => this.setState({ r: i, note: 'Would create the Dec ' + d + ' journal page and open it' }),
+        select: () => this.setState({ r: i }),
+        open_: () => this.setState({ note: 'Would open the Dec ' + d + ' journal' }),
+        h, rad: open ? 14 : 0,
+        bg: open ? '#f3fbfc' : d === b.today ? '#dcefef' : 'transparent',
+        sep: open ? 'transparent' : '#d6dfe2',
+        op: future ? '0.45' : '1', weight: d === b.today ? '600' : '400', cells
+      });
+    }
+    const segs = [], dots = [], grid = [];
+    let cur = [];
+    b.sleep.forEach((h, i) => {
+      if (h == null) { if (cur.length > 1) segs.push({ pts: cur.join(' ') }); cur = []; return; }
+      cur.push(x(h).toFixed(1) + ',' + mids[i]);
+      dots.push({ cx: x(h).toFixed(1), cy: mids[i], r: i === s.r ? 4.5 : 2.5 });
+    });
+    if (cur.length > 1) segs.push({ pts: cur.join(' ') });
+    mids.forEach((cy, i) => { if (!(rows[i].open)) for (let h = 5; h <= 11; h++) grid.push({ cx: x(h).toFixed(1), cy }); });
+    const sh = b.sleep[s.r];
+    const fmt = (m) => { const H = Math.floor(m / 60) % 24, M = m % 60, ap = H < 12 ? 'AM' : 'PM'; return ((H % 12) || 12) + ':' + String(M).padStart(2, '0') + ' ' + ap; };
+    const wake = 7 * 60, bed = (wake - Math.round((sh || 0) * 60) + 1440) % 1440;
+    return {
+      habits: b.habits.map((h) => ({ n: h.n, ink: h.bad ? '#b43a17' : '#1d2a2e' })),
+      ticks: [5, 6, 7, 8, 9, 10, 11].map((h) => ({ label: h + 'h', left: (x(h) - 8).toFixed(0) })),
+      rows, segs, dots, grid, svgH: top,
+      sleepTip: { show: sh != null && rows[s.r].open, top: mids[s.r] - 22, hours: sh + 'h of sleep', range: fmt(bed) + ' – ' + fmt(wake) },
+      note: s.note, key: (e) => this.key(e), goToday: () => this.setState({ r: b.today - 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "logseq-plugin-journal-grid",
+  "author": "Danzu",
+  "version": "0.0.0",
+  "description": "A month of Logseq DB journals as a days × habits grid with a sleep line; log habits from the grid",
+  "license": "MIT",
+  "keywords": ["logseq", "logseq-plugin", "journal", "habit-tracker", "sleep"],
+  "main": "dist/index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "logseq": {
+    "id": "logseq-plugin-journal-grid",
+    "title": "Journal Grid",
+    "main": "dist/index.html",
+    "unsupportedGraphType": "file"
+  },
+  "devDependencies": {
+    "@logseq/libs": "^0.3.6",
+    "typescript": "^5.0.0",
+    "vite": "^8.0.16",
+    "vite-plugin-logseq": "^1.1.2",
+    "vitest": "^4.1.5"
+  }
+}

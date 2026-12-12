@@ -1,0 +1,76 @@
+## Task List: Journal Grid v1
+
+Spec: ../docs/spec.md
+Prototype: ../docs/prototype/project/Expanded.dc.html (Calendar.dc.html for task 10)
+Started: 2026-12-11
+Status: in-progress
+
+Every task ends with `npm run typecheck && npm test && npm run build` green and one commit (`… (TASKS n)`).
+
+### Tasks
+
+- [x] **0. Scaffold** — `package.json` (author Danzu, `@logseq/libs` ^0.3.6), `vite.config.ts` (port 8092, strictPort), `tsconfig.json`, `vitest.config.ts`, `src/index.ts` registering a toolbar button that opens an empty panel
+      Test: typecheck/test/build pass; panel opens after "Load plugin from web url" → http://localhost:8092
+      Est: ~20 min
+
+- [ ] **1. API spike (risk first)** — `docs/api-notes.md`, throwaway `scripts/spike.ts`
+      Verify live in a test graph: checkbox `false` round-trips via upsertBlockProperty and reads back as false; removeBlockProperty clears it; journal-day range query; first-block query; `#habit` / `#bad-habit` / `#sleep` tag discovery; property type read (checkbox vs number); App.pushState to a journal; libs 0.3.3→0.3.6 changelog diff
+      Test: every item recorded as works/doesn't with the exact call. If `false` doesn't round-trip → stop and revise spec decision 1
+      Est: ~45 min
+
+- [ ] **2. Month math (RED→GREEN)** — `src/month.ts` + test
+      journalDay(y,m,d), daysIn, weekday, today, prev/next month, range bounds
+      Test: Dec 2026 starts Tue, has 31 days; Feb 2028 has 29; Jan ← Dec rolls the year; today uses local date
+      Est: ~20 min
+
+- [ ] **3. Discovery (RED→GREEN)** — `src/discovery.ts` + test
+      Query rows → `Column[]` + sleep ident + skipped-notices; ordering; bad polarity; non-checkbox skipped; query failure → previous result
+      Test: fixtures for 0 habits, mixed types, two #sleep properties, renamed property (same ident)
+      Est: ~30 min
+
+- [ ] **4. Month model (RED→GREEN)** — `src/model.ts` + test
+      Query rows → `DayRow[]` for every day of the month (missing/future flags), title rule (title prop > first block, markup stripped), preview, tri-state cells, sleep; `Totals`
+      Test: missing day 9, future days, empty journal → "Untitled", `[[link]]`/`#tag` stripped from titles, totals count only past logged days
+      Est: ~40 min
+
+- [ ] **5. Writes + keyboard reducer (RED→GREEN)** — `src/writes.ts`, `src/keys.ts` + tests
+      `nextState`, write op chosen per state (upsert true / upsert false / remove), optimistic apply + rollback; pure reducer for cursor (j/k/h/l/t/[ ]/space/enter) with clamps and future/missing guards
+      Test: mocked `logseq.Editor` call shapes; rollback on rejection; cursor never lands outside rows/columns; space on a future day is a no-op with a notice
+      Est: ~40 min
+
+- [ ] **6. Grid view (Variant B)** — `src/views/grid.ts`, `src/styles.css`, `src/theme.ts`
+      Header (month nav, Today, view toggle), rotated habit labels, rows, expanded row (title, preview, Open day), cells as buttons with aria-labels, sleep SVG with variable row heights, totals row, error/notice line; light + dark tokens
+      Test: render tests for open/closed/missing/future rows and sleep path gaps; matches prototype B side by side in a live pass
+      Est: ~60 min
+
+- [ ] **7. Empty and setup states** — in `src/views/grid.ts`
+      No `#habit` properties → setup card explaining "create a checkbox property, tag it #habit"; no journals this month; query error keeps last data
+      Test: render tests for each state
+      Est: ~20 min
+
+- [ ] **8. Hosting: dock + full screen** — `src/dock.ts` (verbatim copy from OutlineCanvas), `src/host.ts`, `src/index.ts`
+      Dock strip with shared order + reserve-space CSS via provideStyle, full-screen toggle, toolbar button, command, `mod+shift+j`, Esc closes, Open day → App.pushState
+      Test: dock.test.ts copied and green; live: docks beside OutlineCanvas without overlap
+      Est: ~45 min
+
+- [ ] **9. Live updates** — `src/index.ts`
+      DB.onChanged → 500 ms debounce → rediscover + reload month; ignore echoes of our own writes
+      Test: unit test of debounce/coalescing; live: tagging a new property adds a column without reload
+      Est: ~20 min
+
+- [ ] **10. Calendar view (Variant C)** — `src/views/calendar.ts`
+      Same model; Mon-first grid, tiles with title, cells, sleep bar; lens picker; streaks (in `src/model.ts`, tested); selected-day panel with Open day; view choice remembered in plugin settings
+      Test: streak tests; render tests for lens colouring; live pass against prototype C
+      Est: ~50 min
+
+- [ ] **11. Live verification + polish** — `scripts/logseq-smoke.sh`, `README.md`
+      Browser pass: every key binding, write round-trip, rollback (simulate failure), dark theme, dock with OutlineCanvas open; README with setup steps (create + tag properties)
+      Test: smoke script passes; checklist in progress log all ticked
+      Est: ~45 min
+
+- [ ] **12. Review** — run code-review on the full changeset; status → done
+      Est: ~20 min
+
+### Progress Log
+<!-- Updated during implementation -->
+- [x] Task 0: Done — scaffold green (typecheck/test/build). Dropped `"type": "module"`: it breaks vite-plugin-logseq's CJS default export. `passWithNoTests` until task 2 adds tests.
