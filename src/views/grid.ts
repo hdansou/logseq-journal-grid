@@ -118,12 +118,18 @@ function sleepTip(m: MonthModel, ui: GridUi, g: SleepGeometry): string {
   const i = ui.cursor.row;
   const r = m.rows[i];
   if (!r || !isOpen(r, i, ui) || r.sleep === null) return "";
-  const top = g.dots.find((d) => d.current)?.y ?? 0;
-  return `<div class="sleep-tip" style="top:${top - 10}px"><b>${r.sleep}h</b> of sleep</div>`;
+  const dot = g.dots.find((d) => d.current);
+  if (!dot) return "";
+  // Put the label on the far side of the dot so it never covers it: left of a dot in the right half, right otherwise.
+  const TIP_W = 72;
+  const right = dot.x > SLEEP_W / 2 ? SLEEP_W - dot.x + 10 : SLEEP_W - dot.x - 10 - TIP_W;
+  const side = dot.x > SLEEP_W / 2 ? "left" : "right";
+  return `<div class="sleep-tip ${side}" style="top:${dot.y - 10}px;right:${right}px;width:${TIP_W}px"><b>${r.sleep}h</b> of sleep</div>`;
 }
 
+/** One column template for header, rows and totals, set once on the section as --cols. */
 export function gridColumns(n: number): string {
-  return `grid-template-columns: 64px minmax(0, 1fr) repeat(${n}, 44px) ${SLEEP_W}px`;
+  return `--cols: 64px minmax(0, 1fr) repeat(${n}, 44px) ${SLEEP_W}px`;
 }
 
 export function renderGrid(m: MonthModel, ui: GridUi): string {
@@ -139,8 +145,8 @@ export function renderGrid(m: MonthModel, ui: GridUi): string {
     })
     .join("");
   const avg = m.totals.sleepAvg === null ? "" : `avg ${m.totals.sleepAvg.toFixed(1)}h`;
-  return `<section class="grid" aria-label="${esc(monthTitle(m.month))} journal grid">
-    <div class="heads" style="${cols}">
+  return `<section class="grid" style="${cols}" aria-label="${esc(monthTitle(m.month))} journal grid">
+    <div class="heads">
       <span></span><span class="label">Days</span>${heads}
       <span class="sleep-head"><b>Sleep</b>${ticks}</span>
     </div>
@@ -148,7 +154,7 @@ export function renderGrid(m: MonthModel, ui: GridUi): string {
       ${m.rows.map((r, i) => row(m, r, i, ui)).join("")}
       ${sleepSvg(g)}${sleepTip(m, ui, g)}
     </div>
-    <div class="totals" style="${cols}">
+    <div class="totals">
       <span></span><span class="label">So far</span>${totals}<span class="avg">${avg}</span>
     </div>
   </section>`;

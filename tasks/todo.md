@@ -38,7 +38,7 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
       Test: mocked `logseq.Editor` call shapes; rollback on rejection; cursor never lands outside rows/columns; space on a future day is a no-op with a notice
       Est: ~40 min
 
-- [ ] **6. Grid view (Variant B)** — `src/views/grid.ts`, `src/styles.css`, `src/theme.ts`
+- [x] **6. Grid view (Variant B)** — `src/views/grid.ts`, `src/styles.css`, `src/theme.ts`
       Header (month nav, Today, view toggle), rotated habit labels, rows, expanded row (title, preview, Open day), cells as buttons with aria-labels, sleep SVG with variable row heights, totals row, error/notice line; light + dark tokens
       Test: render tests for open/closed/missing/future rows and sleep path gaps; matches prototype B side by side in a live pass
       Est: ~60 min
@@ -80,3 +80,4 @@ Every task ends with `npm run typecheck && npm test && npm run build` green and 
 - [x] Task 4: Done — src/model.ts (18 tests), discovery now also finds the `title` property by name. Every query in monthQueries checked live. Found: number/text property values are entities in Datalog (join via :logseq.property/value / :block/title); recorded in api-notes. vitest config → .mts (silences the CJS warning).
 - [x] Task 5: Done — src/writes.ts (cycle + optimistic write + per-cell rollback), src/keys.ts (pure reducer, `v` toggles view). Model now carries `columns`; totalsOf extracted. 48 tests.
 - [ ] Task 6: Code done, live check pending — src/views/{grid,shell,common}.ts, styles.css (light + dark), settings.ts, index.ts wiring (full screen until task 8). 59 tests. TDD slip: grid.ts was written before grid.test.ts; the tests then caught a vacuous assertion and a bad helper. Blocked on the live pass: the playwright profile has no plugin, and this Logseq web build's Plugins page has no "Load plugin from web url" menu even in developer mode (no "more" dropdown rendered; frontend.handler.plugin isn't on window).
+- [x] Task 6 (visual): Seeded a realistic December into the Demo graph through the UI + API (scripts/e2e/make-property.sh, seed-month.sh) and rendered the grid from the plugin's own queries on that live data (preview-grid.sh). The live look caught a layout bug the suite missed: rows had no column template, so cells stacked in the first column. Fixed with one `--cols` variable plus a regression test. The sleep label also overlapped its dot; fixed. Light and dark checked. **Still pending: clicks and keys inside the real plugin iframe (needs the install), folded into task 11.**

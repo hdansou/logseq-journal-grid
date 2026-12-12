@@ -1,0 +1,34 @@
+// Phase 2 + 3 of the preview: given discovered props, print the month payload; given month rows, write the HTML.
+import { readFileSync, writeFileSync } from "node:fs";
+import { discover, type PropRow } from "../../src/discovery";
+import { buildMonth, monthQueries, type MonthData } from "../../src/model";
+import { todayDay } from "../../src/month";
+import { tagsFrom } from "../../src/settings";
+import { renderGrid } from "../../src/views/grid";
+import { renderShell } from "../../src/views/shell";
+
+const [mode, input, output, cursorRow] = process.argv.slice(2);
+const phase1 = JSON.parse(readFileSync(input, "utf8"));
+const disc = discover(phase1.props as PropRow[], tagsFrom({}));
+const month = phase1.month;
+
+if (mode === "queries") {
+  const qs = monthQueries(month, disc);
+  const body = Object.entries(qs)
+    .map(([k, v]) => `out[${JSON.stringify(k)}] = ${v ? `await logseq.api.datascript_query(${JSON.stringify(v)})` : "[]"};`)
+    .join(" ");
+  console.log(`void (window.__jgMonth = (async function () { var out = {}; ${body} return out; })())`);
+} else {
+  const data = JSON.parse(readFileSync(output, "utf8")) as MonthData;
+  const model = buildMonth(month, todayDay(), disc, data);
+  const row = Number(cursorRow ?? 6);
+  const ui = { cursor: { row, col: 0 }, notices: disc.notices, today: todayDay() };
+  const css = readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8");
+  const theme = process.env.THEME === "dark" ? ' data-theme="dark"' : "";
+  const html = `<!doctype html><html${theme}><head><meta charset="utf-8"><style>${css}</style></head><body><div id="app">${renderShell(
+    { month, notices: ui.notices, error: null },
+    renderGrid(model, ui),
+  )}</div></body></html>`;
+  writeFileSync(process.env.OUT ?? "preview.html", html);
+  console.log(JSON.stringify({ columns: model.columns.map((c) => c.title + (c.bad ? " (bad)" : "")), sleep: disc.sleep, notices: disc.notices, totals: model.totals }));
+}

@@ -88,6 +88,23 @@ describe("renderGrid", () => {
     expect(renderGrid(model(), ui(0))).toContain("<b>7h</b> of sleep");
     expect(renderGrid(model(), ui(1))).not.toContain("sleep-tip");
   });
+
+  it("puts the sleep label on the side away from the dot", () => {
+    const m = model();
+    m.rows[0] = { ...m.rows[0], sleep: 10 }; // right half of the axis
+    expect(renderGrid(m, ui(0))).toContain('class="sleep-tip left"');
+    m.rows[0] = { ...m.rows[0], sleep: 5.5 }; // left half
+    expect(renderGrid(m, ui(0))).toContain('class="sleep-tip right"');
+  });
+});
+
+describe("layout", () => {
+  // Regression: rows once had no column template, so every cell stacked in the first column (seen in the live preview).
+  it("sets one column template for heads, rows and totals", () => {
+    const html = renderGrid(model(), ui(0));
+    expect(html).toContain('<section class="grid" style="--cols: 64px minmax(0, 1fr) repeat(2, 44px) 168px"');
+    expect(html).not.toMatch(/class="(heads|totals)" style=/);
+  });
 });
 
 describe("sleepGeometry", () => {
